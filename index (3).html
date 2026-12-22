@@ -1,0 +1,2528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The World of Definite Integrals — Interactive E-Book</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+
+  <!-- KaTeX for textbook-quality mathematical typesetting -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" />
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+
+  <!-- html2pdf.js for A4 PDF export -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            burgundy: {
+              950: '#2E0912',
+              900: '#4A111E',
+              800: '#5C1626',
+              700: '#6B1D2F',
+              600: '#8E243D',
+              500: '#A62C49'
+            },
+            rose: {
+              50: '#FDFBFC',
+              100: '#F9EEF1',
+              200: '#F3E3E7'
+            },
+            gold: {
+              400: '#D8B474',
+              500: '#C89D54',
+              600: '#A87F3A'
+            },
+            ink: {
+              900: '#231317',
+              600: '#5A4349'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Playfair Display', 'Georgia', 'serif']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #FDFBFC;
+      color: #231317;
+      overflow-x: hidden;
+    }
+
+    /* Subtle burgundy-tinted mathematical grid background */
+    .math-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(107, 29, 47, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(107, 29, 47, 0.045) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    /* Smooth page transitions */
+    .ebook-page {
+      display: none;
+      animation: fadeSlideIn 0.35s ease-out forwards;
+    }
+    .ebook-page.active {
+      display: block;
+    }
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #F9EEF1; }
+    ::-webkit-scrollbar-thumb { background: #D4B4BC; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #8E243D; }
+
+    /* Sidebar transitions on mobile */
+    #sidebar {
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Dedicated A4 PDF Export Sheet Styling */
+    .pdf-export-sheet {
+      width: 190mm;
+      min-height: 272mm;
+      background: #FFFFFF;
+      color: #231317;
+      padding: 10mm 11mm;
+      box-sizing: border-box;
+      font-family: 'Inter', system-ui, sans-serif;
+      border: 1px solid #F3E3E7;
+      position: relative;
+    }
+    .pdf-export-sheet .ebook-page,
+    .pdf-export-sheet .ebook-page.active {
+      display: block !important;
+      animation: none !important;
+    }
+
+    /* Prevent font ligature/glyph substitution on integral signs and math text */
+    .no-glyph-transform {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "calt" 0 !important;
+      font-kerning: none;
+      unicode-bidi: isolate;
+      text-rendering: geometricPrecision;
+    }
+
+    /* Clean plain mathematical notation block with upper and lower limits */
+    .math-plain {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif !important;
+      font-variant-ligatures: none !important;
+      font-feature-settings: "liga" 0, "clig" 0, "dlig" 0, "calt" 0 !important;
+      unicode-bidi: isolate;
+      letter-spacing: 0.005em;
+    }
+    .math-plain .int-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5px;
+      vertical-align: -0.22em;
+      margin: 0 3px;
+      padding: 0 1px;
+    }
+    .math-plain .int-sym {
+      font-family: 'Playfair Display', Georgia, 'Times New Roman', serif !important;
+      font-style: italic;
+      font-size: 1.48em;
+      line-height: 0.92;
+      font-weight: 600;
+      display: inline-block;
+    }
+    .math-plain .int-limits {
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 1.38em;
+      font-family: 'Inter', system-ui, sans-serif !important;
+      font-size: 0.54em;
+      line-height: 1;
+      font-weight: 600;
+      margin-left: 0;
+    }
+    .math-plain .int-limits > span:first-child {
+      transform: translateY(-1px);
+    }
+    .math-plain .int-limits > span:last-child {
+      transform: translateY(1px);
+    }
+
+    /* KaTeX textbook polish */
+    .katex {
+      font-size: 1.08em;
+      color: inherit;
+    }
+    .katex-display {
+      margin: 0.4em 0 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col math-grid-bg text-ink-900">
+
+  <!-- ==================== GLOBAL MESSAGE TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-burgundy-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-gold-500/50 text-sm flex items-center gap-3">
+    <span class="w-2.5 h-2.5 rounded-full bg-gold-400 shrink-0"></span>
+    <span id="toast-message">Notification</span>
+  </div>
+
+  <!-- ==================== TOP STICKY HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-rose-200 shadow-xs">
+    <div class="w-full px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <!-- Left: Menu Toggle + Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="menu-toggle" class="lg:hidden p-2 rounded-lg text-burgundy-900 hover:bg-rose-100 transition" aria-label="Toggle Table of Contents">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+        <button onclick="goToPage(0)" class="flex items-center gap-2 text-left group min-w-0">
+          <span class="no-glyph-transform w-9 h-9 rounded-xl bg-gradient-to-br from-burgundy-900 via-burgundy-700 to-burgundy-600 text-gold-400 border border-gold-500/40 font-serif font-bold text-xl flex items-center justify-center shadow-md shrink-0 group-hover:scale-105 transition" lang="en">&#8747;</span>
+          <div class="hidden sm:block truncate">
+            <div class="text-sm font-extrabold tracking-tight text-burgundy-900 truncate">THE WORLD OF INTEGRALS</div>
+            <div class="text-[11px] font-medium text-ink-600 leading-none">SDU Interactive Textbook &bull; 2026–2027</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Center: Page Badge (desktop) -->
+      <div class="hidden md:flex items-center gap-3">
+        <span id="header-page-badge" class="px-3.5 py-1 rounded-full bg-rose-100 border border-rose-200 text-burgundy-700 text-xs font-bold tracking-wide">
+          Cover Page
+        </span>
+        <span id="header-progress-text" class="text-xs font-semibold text-burgundy-600">0% completed</span>
+      </div>
+
+      <!-- Right: Edit Info + Home + Download PDF -->
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="openEditModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-burgundy-900 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5" title="Edit Authors & Links">
+          <svg class="w-4 h-4 text-burgundy-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          <span class="hidden md:inline">Edit Info</span>
+        </button>
+        <button onclick="goToPage(0)" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold text-ink-900 hover:bg-rose-100 border border-rose-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-burgundy-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0h6"/></svg>
+          <span class="hidden sm:inline">Home</span>
+        </button>
+        <button id="download-pdf-btn" onclick="downloadFullPDF()" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 hover:opacity-95 border border-gold-500/40 shadow-md hover:shadow-lg transition flex items-center gap-2">
+          <svg class="w-4 h-4 text-gold-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span>Download PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Reading Progress Bar -->
+    <div class="w-full h-1 bg-rose-100">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-burgundy-700 via-burgundy-600 to-gold-500 transition-all duration-300" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN LAYOUT ==================== -->
+  <div class="flex-1 flex relative w-full max-w-[1600px] mx-auto">
+
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-burgundy-950/40 backdrop-blur-xs z-30 hidden lg:hidden"></div>
+
+    <!-- ==================== LEFT SIDEBAR (TOC) ==================== -->
+    <aside id="sidebar" class="fixed lg:sticky top-16 left-0 z-30 h-[calc(100vh-4rem)] w-72 bg-white border-r border-rose-200 flex flex-col justify-between -translate-x-full lg:translate-x-0 shrink-0 shadow-xl lg:shadow-none">
+      <div class="p-5 overflow-y-auto">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-xs font-extrabold uppercase tracking-wider text-ink-600">Table of Contents</h2>
+          <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-burgundy-700 border border-rose-200">01–07</span>
+        </div>
+
+        <nav class="space-y-1.5" id="toc-nav">
+          <!-- Populated dynamically by JS -->
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer Card -->
+      <div class="p-4 border-t border-rose-100 bg-rose-50">
+        <div class="rounded-xl bg-gradient-to-br from-burgundy-900 to-burgundy-700 text-white p-3.5 shadow-inner border border-gold-500/30">
+          <div class="text-[11px] uppercase tracking-wider text-gold-400 font-bold mb-1">Academic Project</div>
+          <div class="text-xs font-semibold leading-snug">Suleyman Demirel University (SDU)</div>
+          <div class="text-[11px] text-rose-200 mt-1">Course: Mathematics &bull; 2026–2027</div>
+          <button onclick="openEditModal()" class="mt-2.5 w-full py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-gold-400/40 text-gold-400 text-[11px] font-bold transition">
+            Edit Authors &amp; Links
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== CONTENT AREA ==================== -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-10 flex flex-col">
+      <div id="ebook-content" class="w-full max-w-4xl mx-auto flex-1">
+
+        <!-- ============================================================ -->
+        <!-- PAGE 0: COVER PAGE                                           -->
+        <!-- ============================================================ -->
+        <section id="page-0" class="ebook-page active">
+          <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-burgundy-950 via-burgundy-900 to-burgundy-700 text-white shadow-2xl border border-gold-500/35">
+            <div class="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-gold-500/15 blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-burgundy-600/40 blur-3xl pointer-events-none"></div>
+
+            <div class="relative z-10 p-6 sm:p-10 lg:p-12 grid lg:grid-cols-12 gap-8 items-center">
+              <!-- Left Column: Title & Meta -->
+              <div class="lg:col-span-7 space-y-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-gold-400/40 text-gold-400 text-xs font-bold tracking-wider uppercase">
+                  <span>Interactive Digital Textbook</span>
+                  <span class="w-1 h-1 rounded-full bg-gold-400"></span>
+                  <span>7 Chapters</span>
+                </div>
+
+                <h1 class="font-serif text-3xl sm:text-5xl font-bold leading-tight tracking-tight">
+                  THE WORLD OF <span class="text-transparent bg-clip-text bg-gradient-to-r from-gold-400 to-rose-200">DEFINITE INTEGRALS</span>
+                </h1>
+
+                <p class="text-base sm:text-lg text-rose-100 leading-relaxed max-w-xl">
+                  Understanding Area, Accumulation and the Fundamental Theorem of Calculus
+                </p>
+
+                <div class="inline-block px-4 py-2 rounded-2xl bg-white/10 border border-gold-400/35 text-xs sm:text-sm text-rose-100 leading-snug max-w-xl">
+                  Designed for <strong class="text-gold-400">high school students</strong> and as an accessible <strong class="text-gold-400">introduction to university Calculus</strong>.
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-3 pt-2">
+                  <button onclick="goToPage(1)" class="px-6 py-3.5 rounded-2xl bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-burgundy-950 font-extrabold text-sm shadow-lg shadow-gold-500/20 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <span>START READING</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                  </button>
+                  <button onclick="downloadFullPDF()" class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 border border-white/25 text-white font-semibold text-sm transition flex items-center gap-2">
+                    <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <span>Download PDF</span>
+                  </button>
+                </div>
+
+                <!-- Academic Metadata Card -->
+                <div class="mt-6 grid sm:grid-cols-2 gap-3 p-4 rounded-2xl bg-white/5 border border-white/15 backdrop-blur-sm">
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Authors</div>
+                    <div id="cover-authors" class="text-sm font-semibold text-white mt-0.5">Madibek Nurzhan, Tanirbergen Yerlan, Sakypbek Saida</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">University</div>
+                    <div id="cover-university" class="text-sm font-semibold text-white mt-0.5">Suleyman Demirel University (SDU)</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Course / Audience</div>
+                    <div class="text-sm font-semibold text-gold-400 mt-0.5">High School &amp; Intro Calculus</div>
+                  </div>
+                  <div>
+                    <div class="text-[11px] uppercase tracking-wider text-rose-200/80 font-bold">Academic Year</div>
+                    <div class="text-sm font-semibold text-rose-200 mt-0.5">2026–2027</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Column: Custom SVG Illustration -->
+              <div class="lg:col-span-5 flex flex-col items-center">
+                <div class="w-full max-w-sm rounded-2xl bg-white/5 border border-gold-400/30 p-5 backdrop-blur-md shadow-2xl">
+                  <svg viewBox="0 0 360 280" class="w-full h-auto" aria-label="Area under a curve illustration">
+                    <defs>
+                      <linearGradient id="areaGradCover" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#D8B474" stop-opacity="0.75" />
+                        <stop offset="100%" stop-color="#A62C49" stop-opacity="0.2" />
+                      </linearGradient>
+                      <linearGradient id="curveGradCover" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stop-color="#F9EEF1" />
+                        <stop offset="50%" stop-color="#D8B474" />
+                        <stop offset="100%" stop-color="#F3E3E7" />
+                      </linearGradient>
+                    </defs>
+                    <g stroke="rgba(255,255,255,0.09)" stroke-width="1">
+                      <line x1="40" y1="40" x2="330" y2="40"/><line x1="40" y1="90" x2="330" y2="90"/>
+                      <line x1="40" y1="140" x2="330" y2="140"/><line x1="40" y1="190" x2="330" y2="190"/>
+                      <line x1="90" y1="20" x2="90" y2="230"/><line x1="150" y1="20" x2="150" y2="230"/>
+                      <line x1="210" y1="20" x2="210" y2="230"/><line x1="270" y1="20" x2="270" y2="230"/>
+                    </g>
+                    <path d="M 90 230 L 90 155 C 130 65, 190 50, 225 120 C 245 160, 260 110, 280 75 L 280 230 Z" fill="url(#areaGradCover)" />
+                    <line x1="90" y1="155" x2="90" y2="230" stroke="#D8B474" stroke-width="2" stroke-dasharray="5,4" />
+                    <line x1="280" y1="75" x2="280" y2="230" stroke="#D8B474" stroke-width="2" stroke-dasharray="5,4" />
+                    <path d="M 40 205 C 70 190, 80 175, 90 155 C 130 65, 190 50, 225 120 C 245 160, 260 110, 280 75 C 295 50, 315 45, 330 40" fill="none" stroke="url(#curveGradCover)" stroke-width="4" stroke-linecap="round" />
+                    <line x1="30" y1="230" x2="340" y2="230" stroke="rgba(255,255,255,0.65)" stroke-width="2" />
+                    <line x1="40" y1="245" x2="40" y2="15" stroke="rgba(255,255,255,0.65)" stroke-width="2" />
+                    <circle cx="90" cy="155" r="5" fill="#D8B474" />
+                    <circle cx="280" cy="75" r="5" fill="#F9EEF1" />
+                    <text x="86" y="250" fill="#D8B474" font-size="14" font-style="italic" font-family="serif" class="no-glyph-transform">a</text>
+                    <text x="276" y="250" fill="#D8B474" font-size="14" font-style="italic" font-family="serif" class="no-glyph-transform">b</text>
+                    <text x="330" y="248" fill="rgba(255,255,255,0.75)" font-size="13" font-style="italic" class="no-glyph-transform">x</text>
+                    <text x="22" y="25" fill="rgba(255,255,255,0.75)" font-size="13" font-style="italic" class="no-glyph-transform">y</text>
+                    <text x="155" y="175" fill="#ffffff" font-size="15" font-weight="600" font-family="serif" class="no-glyph-transform">Area = &#8747;[a..b] f(x) dx</text>
+                    <text x="260" y="55" fill="#F3E3E7" font-size="13" font-style="italic" font-family="serif" class="no-glyph-transform">y = f(x)</text>
+                  </svg>
+                  <div class="mt-3 text-center text-xs text-rose-100 font-medium">
+                    Visualizing Accumulation Under y = f(x) on [a, b]
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Chapter Preview Cards -->
+          <div class="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <button onclick="goToPage(1)" class="text-left p-4 rounded-2xl bg-white border border-rose-200 hover:border-burgundy-600 hover:shadow-md transition group">
+              <div class="text-xs font-extrabold text-burgundy-700 mb-1">CHAPTER 01</div>
+              <div class="font-bold text-ink-900 group-hover:text-burgundy-700 transition">Introduction</div>
+              <div class="text-xs text-ink-600 mt-1">Meaning, accumulation &amp; notation</div>
+            </button>
+            <button onclick="goToPage(2)" class="text-left p-4 rounded-2xl bg-white border border-rose-200 hover:border-gold-500 hover:shadow-md transition group">
+              <div class="text-xs font-extrabold text-gold-600 mb-1">CHAPTER 02</div>
+              <div class="font-bold text-ink-900 group-hover:text-burgundy-700 transition">Riemann Sums</div>
+              <div class="text-xs text-ink-600 mt-1">Interactive rectangle simulator</div>
+            </button>
+            <button onclick="goToPage(5)" class="text-left p-4 rounded-2xl bg-white border border-rose-200 hover:border-burgundy-600 hover:shadow-md transition group">
+              <div class="text-xs font-extrabold text-burgundy-700 mb-1">CHAPTER 05</div>
+              <div class="font-bold text-ink-900 group-hover:text-burgundy-700 transition">Solved Examples</div>
+              <div class="text-xs text-ink-600 mt-1">Step-by-step worked problems</div>
+            </button>
+            <button onclick="goToPage(7)" class="text-left p-4 rounded-2xl bg-white border border-rose-200 hover:border-gold-500 hover:shadow-md transition group">
+              <div class="text-xs font-extrabold text-gold-600 mb-1">CHAPTER 07</div>
+              <div class="font-bold text-ink-900 group-hover:text-burgundy-700 transition">Video &amp; Quiz</div>
+              <div class="text-xs text-ink-600 mt-1">3-level quiz &amp; revision guide</div>
+            </button>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 01: INTRODUCTION TO DEFINITE INTEGRALS                  -->
+        <!-- ============================================================ -->
+        <section id="page-1" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 01 &bull; Foundation</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Introduction to Definite Integrals</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">
+                Discover how calculus measures continuous accumulation, exact areas under curved boundaries, and real-world totals.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+              <div class="grid md:grid-cols-2 gap-6">
+                <div class="p-5 rounded-2xl bg-rose-100 border border-rose-200">
+                  <h3 class="text-lg font-bold text-burgundy-900 mb-2">What Is a Definite Integral?</h3>
+                  <p class="text-sm text-ink-600 leading-relaxed math-plain">
+                    A <strong class="text-ink-900">definite integral</strong> is a mathematical tool that computes the <em>net signed area</em> bounded by the graph of a function y = f(x), the x-axis, and two vertical boundary lines x = a and x = b. It produces a concrete <strong class="text-ink-900">number</strong> representing total accumulation.
+                  </p>
+                </div>
+                <div class="p-5 rounded-2xl bg-rose-50 border border-gold-500/35">
+                  <h3 class="text-lg font-bold text-burgundy-900 mb-2">Why Do We Need It?</h3>
+                  <p class="text-sm text-ink-600 leading-relaxed">
+                    Classical geometry only handles straight-edged shapes like rectangles and triangles. In real life, rates change continuously—such as a car's velocity, water flowing into a tank, or population growth. Definite integrals let us add up infinitely many tiny pieces to get exact totals.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Notation Breakdown -->
+              <div class="rounded-2xl border-2 border-rose-200 bg-rose-50 p-6">
+                <h3 class="text-lg font-bold text-burgundy-900 mb-4 text-center">Anatomy of Definite Integral Notation</h3>
+                <div class="text-center text-2xl sm:text-3xl py-3 text-burgundy-900">
+                  $$\int_a^b f(x)\,dx$$
+                </div>
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mt-5">
+                  <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-2xs">
+                    <div class="text-xl font-bold text-burgundy-700 math-plain">&#8747;</div>
+                    <div class="text-xs font-bold text-ink-900 mt-1">Integral Sign</div>
+                    <div class="text-xs text-ink-600 mt-0.5">Elongated "S" standing for <em>Summa</em> (sum).</div>
+                  </div>
+                  <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-2xs">
+                    <div class="text-lg font-bold text-gold-600 math-plain">a and b</div>
+                    <div class="text-xs font-bold text-ink-900 mt-1">Limits of Integration</div>
+                    <div class="text-xs text-ink-600 mt-0.5">a is the lower limit; b is the upper limit.</div>
+                  </div>
+                  <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-2xs">
+                    <div class="text-lg font-bold text-burgundy-900 math-plain">f(x)</div>
+                    <div class="text-xs font-bold text-ink-900 mt-1">Integrand</div>
+                    <div class="text-xs text-ink-600 mt-0.5">The function whose values are accumulated.</div>
+                  </div>
+                  <div class="bg-white p-3.5 rounded-xl border border-rose-200 shadow-2xs">
+                    <div class="text-lg font-bold text-burgundy-600 math-plain">dx</div>
+                    <div class="text-xs font-bold text-ink-900 mt-1">Differential</div>
+                    <div class="text-xs text-ink-600 mt-0.5">Indicates integration with respect to x.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Geometric Meaning SVG -->
+              <div class="grid md:grid-cols-12 gap-6 items-center">
+                <div class="md:col-span-6 space-y-3">
+                  <h3 class="text-lg font-bold text-burgundy-900">Geometric Meaning: Signed Area</h3>
+                  <p class="text-sm text-ink-600 leading-relaxed math-plain">
+                    When f(x) &ge; 0 on [a, b], the integral equals the exact geometric area under the curve. When f(x) &lt; 0 (below the x-axis), that region contributes <strong class="text-ink-900">negative area</strong>. Thus, the definite integral equals:
+                  </p>
+                  <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-center text-burgundy-900 text-base">
+                    $$\int_a^b f(x)\,dx = A_{\text{above}} - A_{\text{below}}$$
+                  </div>
+                </div>
+                <div class="md:col-span-6 bg-white p-4 rounded-2xl border border-rose-200 shadow-2xs">
+                  <svg viewBox="0 0 340 190" class="w-full h-auto">
+                    <defs>
+                      <linearGradient id="posArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#8E243D" stop-opacity="0.65"/>
+                        <stop offset="100%" stop-color="#F9EEF1" stop-opacity="0.3"/>
+                      </linearGradient>
+                      <linearGradient id="negArea" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#F9EEF1" stop-opacity="0.3"/>
+                        <stop offset="100%" stop-color="#C89D54" stop-opacity="0.65"/>
+                      </linearGradient>
+                    </defs>
+                    <path d="M 40 100 Q 115 10, 190 100 Z" fill="url(#posArea)" />
+                    <path d="M 190 100 Q 245 175, 300 100 Z" fill="url(#negArea)" />
+                    <path d="M 40 100 Q 115 10, 190 100 Q 245 175, 300 100" fill="none" stroke="#231317" stroke-width="2.5"/>
+                    <line x1="20" y1="100" x2="325" y2="100" stroke="#5A4349" stroke-width="1.5"/>
+                    <line x1="30" y1="15" x2="30" y2="175" stroke="#5A4349" stroke-width="1.5"/>
+                    <text x="95" y="75" font-size="13" font-weight="700" fill="#6B1D2F" class="no-glyph-transform">+ Area</text>
+                    <text x="225" y="130" font-size="13" font-weight="700" fill="#A87F3A" class="no-glyph-transform">&minus; Area</text>
+                    <text x="37" y="116" font-size="12" font-style="italic" fill="#231317" class="no-glyph-transform">a</text>
+                    <text x="296" y="116" font-size="12" font-style="italic" fill="#231317" class="no-glyph-transform">b</text>
+                  </svg>
+                </div>
+              </div>
+
+              <!-- Comparison Table -->
+              <div>
+                <h3 class="text-lg font-bold text-burgundy-900 mb-3">Definite vs. Indefinite Integrals</h3>
+                <div class="overflow-x-auto rounded-2xl border border-rose-200">
+                  <table class="no-glyph-transform w-full text-sm text-left">
+                    <thead class="bg-burgundy-900 text-white">
+                      <tr>
+                        <th class="px-4 py-3 font-semibold">Feature</th>
+                        <th class="px-4 py-3 font-semibold">Indefinite Integral</th>
+                        <th class="px-4 py-3 font-semibold">Definite Integral</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-rose-100 bg-white">
+                      <tr>
+                        <td class="px-4 py-3 font-semibold text-ink-900">Notation</td>
+                        <td class="px-4 py-3 font-bold">&#8747; f(x) dx</td>
+                        <td class="px-4 py-3 font-bold">&#8747;[a..b] f(x) dx</td>
+                      </tr>
+                      <tr class="bg-rose-50/70">
+                        <td class="px-4 py-3 font-semibold text-ink-900">Limits</td>
+                        <td class="px-4 py-3 text-ink-600">No upper or lower limits</td>
+                        <td class="px-4 py-3 text-ink-600">Has limits a and b</td>
+                      </tr>
+                      <tr>
+                        <td class="px-4 py-3 font-semibold text-ink-900">Result Type</td>
+                        <td class="px-4 py-3 text-ink-600">A family of functions: F(x) + C</td>
+                        <td class="px-4 py-3 text-ink-600">A single real number</td>
+                      </tr>
+                      <tr class="bg-rose-50/70">
+                        <td class="px-4 py-3 font-semibold text-ink-900">Constant C</td>
+                        <td class="px-4 py-3 text-ink-600">Always included</td>
+                        <td class="px-4 py-3 text-ink-600">Cancels out during evaluation</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 01 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 02: RIEMANN SUMS AND THE DEFINITION                     -->
+        <!-- ============================================================ -->
+        <section id="page-2" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 02 &bull; Approximation to Exactness</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Riemann Sums &amp; the Limit Definition</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">
+                Approximate curved areas with simple rectangles, then take the limit as their width shrinks to zero.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+              <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div class="w-7 h-7 rounded-lg bg-burgundy-900 text-gold-400 text-xs font-bold flex items-center justify-center mb-2">1</div>
+                  <div class="font-bold text-sm text-ink-900">Partition [a, b]</div>
+                  <p class="text-xs text-ink-600 mt-1 math-plain">Split the interval into n equal subintervals using x0, x1, ..., xn.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div class="w-7 h-7 rounded-lg bg-burgundy-700 text-white text-xs font-bold flex items-center justify-center mb-2">2</div>
+                  <div class="font-bold text-sm text-ink-900">Rectangle Width</div>
+                  <p class="text-xs text-ink-600 mt-1 math-plain">Each subinterval has width &Delta;x = (b &minus; a) / n.</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div class="w-7 h-7 rounded-lg bg-burgundy-600 text-white text-xs font-bold flex items-center justify-center mb-2">3</div>
+                  <div class="font-bold text-sm text-ink-900">Sample Point x_i*</div>
+                  <p class="text-xs text-ink-600 mt-1 math-plain">Choose Left (x[i-1]), Right (x[i]), or Midpoint ((x[i-1]+x[i])/2).</p>
+                </div>
+                <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200">
+                  <div class="w-7 h-7 rounded-lg bg-gold-600 text-white text-xs font-bold flex items-center justify-center mb-2">4</div>
+                  <div class="font-bold text-sm text-ink-900">Take the Limit</div>
+                  <p class="text-xs text-ink-600 mt-1 math-plain">As n &rarr; &infin;, the sum converges to the exact area.</p>
+                </div>
+              </div>
+
+              <!-- Limit Definition Formula -->
+              <div class="p-6 rounded-2xl bg-gradient-to-br from-burgundy-900 to-burgundy-700 text-white text-center shadow-lg border border-gold-500/30">
+                <div class="text-xs uppercase tracking-widest text-gold-400 font-bold mb-2">Formal Definition of the Definite Integral</div>
+                <div class="text-lg sm:text-2xl py-2">
+                  $$\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x$$
+                </div>
+                <p class="text-xs sm:text-sm text-rose-100 max-w-2xl mx-auto mt-2">
+                  The <strong class="text-white">Upper Sum</strong> uses the maximum height on each subinterval (overestimate), while the <strong class="text-white">Lower Sum</strong> uses the minimum height (underestimate). As n grows, both squeeze together to the exact integral.
+                </p>
+              </div>
+
+              <!-- INTERACTIVE HTML5 CANVAS RIEMANN SUM SIMULATOR -->
+              <div class="rounded-2xl border-2 border-rose-200 bg-rose-50 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <h3 class="text-lg font-bold text-burgundy-900">Interactive Riemann Sum Simulator</h3>
+                    <p class="text-xs text-ink-600 math-plain">Exploring f(x) = 0.2x^2 + 0.5 on the interval [0, 4]</p>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-rose-100 border border-rose-200 text-burgundy-700 text-xs font-bold">Live HTML5 Canvas</span>
+                </div>
+
+                <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                  <div class="bg-white p-3.5 rounded-xl border border-rose-200">
+                    <div class="flex justify-between text-xs font-bold text-ink-900 mb-2 math-plain">
+                      <span>Number of Rectangles (n)</span>
+                      <span id="riemann-n-val" class="text-burgundy-700">6</span>
+                    </div>
+                    <input id="riemann-n-slider" type="range" min="2" max="60" value="6" class="w-full accent-burgundy-700 cursor-pointer" />
+                  </div>
+                  <div class="bg-white p-3.5 rounded-xl border border-rose-200">
+                    <div class="text-xs font-bold text-ink-900 mb-2">Approximation Method</div>
+                    <div class="flex gap-2">
+                      <button onclick="setRiemannMethod('left')" id="btn-rm-left" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-burgundy-700 text-white transition">Left</button>
+                      <button onclick="setRiemannMethod('midpoint')" id="btn-rm-midpoint" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-ink-900 hover:bg-rose-200 transition">Midpoint</button>
+                      <button onclick="setRiemannMethod('right')" id="btn-rm-right" class="flex-1 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-ink-900 hover:bg-rose-200 transition">Right</button>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="w-full bg-white rounded-xl border border-rose-200 p-2 shadow-inner">
+                  <canvas id="riemannCanvas" class="w-full h-64 sm:h-72 block"></canvas>
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 mt-4">
+                  <div class="bg-white p-3 rounded-xl border border-rose-200 text-center">
+                    <div class="text-[11px] uppercase font-bold text-ink-600">Approx. Area</div>
+                    <div id="riemann-approx" class="text-base sm:text-lg font-extrabold text-burgundy-700 mt-0.5">—</div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-rose-200 text-center">
+                    <div class="text-[11px] uppercase font-bold text-ink-600">Exact Area</div>
+                    <div id="riemann-exact" class="text-base sm:text-lg font-extrabold text-gold-600 mt-0.5">6.2667</div>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-rose-200 text-center">
+                    <div class="text-[11px] uppercase font-bold text-ink-600">Error |&Delta;|</div>
+                    <div id="riemann-error" class="text-base sm:text-lg font-extrabold text-burgundy-900 mt-0.5">—</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 02 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 03: PROPERTIES OF DEFINITE INTEGRALS                    -->
+        <!-- ============================================================ -->
+        <section id="page-3" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-800 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 03 &bull; Algebraic Rules</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Properties of Definite Integrals</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">
+                Seven essential rules that simplify complex integrals and reveal geometric symmetry.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8">
+              <div class="grid md:grid-cols-2 gap-5">
+                <!-- Property 1 -->
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-burgundy-700 uppercase">Property 1 &bull; Zero-Length Interval</div>
+                    <div class="my-2 text-lg text-ink-900">
+                      $$\int_a^a f(x)\,dx = 0$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed math-plain">A vertical line segment has zero width, so the accumulated area from a to a is always zero.</p>
+                  </div>
+                  <svg viewBox="0 0 180 48" class="w-full h-12 mt-3 bg-white rounded-lg border border-rose-200">
+                    <line x1="15" y1="38" x2="165" y2="38" stroke="#8C7379" stroke-width="1.5"/>
+                    <path d="M 20 30 Q 90 5, 160 28" fill="none" stroke="#6B1D2F" stroke-width="2"/>
+                    <line x1="90" y1="16" x2="90" y2="38" stroke="#C89D54" stroke-width="3"/>
+                    <text x="86" y="46" font-size="9" fill="#231317" class="no-glyph-transform">a</text>
+                  </svg>
+                </div>
+
+                <!-- Property 2 -->
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-gold-600 uppercase">Property 2 &bull; Reversing Limits</div>
+                    <div class="my-2 text-lg text-ink-900">
+                      $$\int_a^b f(x)\,dx = -\int_b^a f(x)\,dx$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed">Swapping the lower and upper limits reverses the direction of integration, changing the sign.</p>
+                  </div>
+                  <svg viewBox="0 0 180 48" class="w-full h-12 mt-3 bg-white rounded-lg border border-rose-200">
+                    <line x1="15" y1="38" x2="165" y2="38" stroke="#8C7379" stroke-width="1.5"/>
+                    <rect x="45" y="16" width="90" height="22" fill="#8E243D" opacity="0.2"/>
+                    <path d="M 130 27 L 50 27" stroke="#6B1D2F" stroke-width="2"/>
+                    <text x="42" y="46" font-size="9" fill="#231317" class="no-glyph-transform">a</text>
+                    <text x="132" y="46" font-size="9" fill="#231317" class="no-glyph-transform">b</text>
+                  </svg>
+                </div>
+
+                <!-- Property 3 -->
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-burgundy-700 uppercase">Property 3 &bull; Additivity Over Intervals</div>
+                    <div class="my-2 text-base sm:text-lg text-ink-900">
+                      $$\int_a^b f(x)\,dx + \int_b^c f(x)\,dx = \int_a^c f(x)\,dx$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed math-plain">The total area from a to c equals the sum of two adjacent regions split at b.</p>
+                  </div>
+                  <svg viewBox="0 0 180 48" class="w-full h-12 mt-3 bg-white rounded-lg border border-rose-200">
+                    <line x1="15" y1="38" x2="165" y2="38" stroke="#8C7379" stroke-width="1.5"/>
+                    <rect x="30" y="18" width="55" height="20" fill="#8E243D" opacity="0.28"/>
+                    <rect x="85" y="12" width="65" height="26" fill="#C89D54" opacity="0.35"/>
+                    <text x="27" y="46" font-size="9" class="no-glyph-transform">a</text><text x="82" y="46" font-size="9" class="no-glyph-transform">b</text><text x="147" y="46" font-size="9" class="no-glyph-transform">c</text>
+                  </svg>
+                </div>
+
+                <!-- Property 4 -->
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-gold-600 uppercase">Property 4 &bull; Constant Multiple Rule</div>
+                    <div class="my-2 text-lg text-ink-900">
+                      $$\int_a^b c \cdot f(x)\,dx = c \int_a^b f(x)\,dx$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed math-plain">Any constant factor c can be pulled outside the integral sign to simplify calculations.</p>
+                  </div>
+                  <svg viewBox="0 0 180 48" class="w-full h-12 mt-3 bg-white rounded-lg border border-rose-200">
+                    <line x1="15" y1="38" x2="165" y2="38" stroke="#8C7379" stroke-width="1.5"/>
+                    <path d="M 35 28 Q 90 22, 145 28" fill="none" stroke="#8E243D" stroke-width="2" stroke-dasharray="3,2"/>
+                    <path d="M 35 18 Q 90 6, 145 18" fill="none" stroke="#C89D54" stroke-width="2.5"/>
+                    <text x="148" y="19" font-size="8" fill="#A87F3A" class="no-glyph-transform">c·f(x)</text>
+                  </svg>
+                </div>
+
+                <!-- Property 5 -->
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-burgundy-700 uppercase">Property 5 &bull; Sum &amp; Difference Rule</div>
+                    <div class="my-2 text-base text-ink-900">
+                      $$\int_a^b \left[f(x) \pm g(x)\right]dx = \int_a^b f(x)\,dx \pm \int_a^b g(x)\,dx$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed">You can integrate sums and differences term by term separately.</p>
+                  </div>
+                  <svg viewBox="0 0 180 48" class="w-full h-12 mt-3 bg-white rounded-lg border border-rose-200">
+                    <line x1="15" y1="38" x2="165" y2="38" stroke="#8C7379" stroke-width="1.5"/>
+                    <rect x="40" y="24" width="100" height="14" fill="#8E243D" opacity="0.22"/>
+                    <rect x="40" y="12" width="100" height="12" fill="#C89D54" opacity="0.35"/>
+                    <text x="80" y="21" font-size="8" fill="#231317" class="no-glyph-transform">f + g</text>
+                  </svg>
+                </div>
+
+                <!-- Property 6 -->
+                <div class="p-5 rounded-2xl border border-rose-200 bg-rose-50 hover:shadow-md transition flex flex-col justify-between">
+                  <div>
+                    <div class="text-xs font-extrabold text-gold-600 uppercase">Property 6 &bull; Non-Negative Function</div>
+                    <div class="my-2 text-lg text-ink-900">
+                      $$\text{If } f(x) \ge 0 \implies \int_a^b f(x)\,dx \ge 0$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed math-plain">If a curve stays on or above the x-axis on [a, b], its definite integral cannot be negative.</p>
+                  </div>
+                  <svg viewBox="0 0 180 48" class="w-full h-12 mt-3 bg-white rounded-lg border border-rose-200">
+                    <line x1="15" y1="38" x2="165" y2="38" stroke="#5A4349" stroke-width="1.5"/>
+                    <path d="M 30 38 L 30 22 Q 90 6, 150 22 L 150 38 Z" fill="#8E243D" opacity="0.3"/>
+                    <path d="M 30 22 Q 90 6, 150 22" fill="none" stroke="#6B1D2F" stroke-width="2"/>
+                  </svg>
+                </div>
+
+                <!-- Property 7 -->
+                <div class="md:col-span-2 p-5 rounded-2xl border border-rose-200 bg-gradient-to-r from-rose-100 to-rose-50 flex flex-col sm:flex-row items-center gap-5">
+                  <div class="flex-1">
+                    <div class="text-xs font-extrabold text-burgundy-700 uppercase">Property 7 &bull; Comparison Property</div>
+                    <div class="my-2 text-lg text-ink-900">
+                      $$\text{If } f(x) \le g(x) \text{ on } [a,b] \implies \int_a^b f(x)\,dx \le \int_a^b g(x)\,dx$$
+                    </div>
+                    <p class="text-xs text-ink-600 leading-relaxed math-plain">If curve g lies completely above curve f on [a, b], the area under g is always greater than or equal to the area under f.</p>
+                  </div>
+                  <svg viewBox="0 0 180 65" class="w-44 h-16 bg-white rounded-lg border border-rose-200 shrink-0">
+                    <line x1="10" y1="54" x2="170" y2="54" stroke="#8C7379" stroke-width="1.5"/>
+                    <path d="M 25 54 L 25 18 Q 90 4, 155 18 L 155 54 Z" fill="#C89D54" opacity="0.28"/>
+                    <path d="M 25 54 L 25 36 Q 90 26, 155 36 L 155 54 Z" fill="#8E243D" opacity="0.3"/>
+                    <path d="M 25 18 Q 90 4, 155 18" fill="none" stroke="#A87F3A" stroke-width="2"/>
+                    <path d="M 25 36 Q 90 26, 155 36" fill="none" stroke="#6B1D2F" stroke-width="2"/>
+                    <text x="157" y="20" font-size="9" fill="#A87F3A" class="no-glyph-transform">g</text>
+                    <text x="157" y="38" font-size="9" fill="#6B1D2F" class="no-glyph-transform">f</text>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="pt-6 mt-6 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 03 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 04: FUNDAMENTAL THEOREM OF CALCULUS                     -->
+        <!-- ============================================================ -->
+        <section id="page-4" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 04 &bull; The Bridge of Calculus</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Fundamental Theorem of Calculus</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">
+                Connecting differentiation (rates of change) and integration (accumulated area) into one unified theory.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-8">
+              <div class="grid md:grid-cols-2 gap-6">
+                <div class="rounded-2xl p-6 bg-rose-100 border-2 border-rose-200">
+                  <div class="inline-block px-2.5 py-1 rounded-full bg-burgundy-700 text-white text-[11px] font-bold uppercase mb-3">Part 1 — Derivative of an Integral</div>
+                  <p class="text-sm text-ink-600 mb-3 math-plain">If f is continuous on [a, b], and we define the accumulation function:</p>
+                  <div class="bg-white rounded-xl p-3 text-center border border-rose-200 mb-3 text-burgundy-900">
+                    $$F(x) = \int_a^x f(t)\,dt \implies F'(x) = f(x)$$
+                  </div>
+                  <p class="text-xs text-ink-600 leading-relaxed math-plain">
+                    <strong class="text-ink-900">Meaning:</strong> The rate at which area accumulates under f equals the current height f(x) of the curve itself.
+                  </p>
+                </div>
+
+                <div class="rounded-2xl p-6 bg-rose-50 border-2 border-gold-500/40">
+                  <div class="inline-block px-2.5 py-1 rounded-full bg-gold-600 text-white text-[11px] font-bold uppercase mb-3">Part 2 — Evaluation Theorem</div>
+                  <p class="text-sm text-ink-600 mb-3 math-plain">If F is any antiderivative of f (meaning F'(x) = f(x)), then:</p>
+                  <div class="bg-white rounded-xl p-3 text-center border border-gold-500/30 mb-3 text-burgundy-900">
+                    $$\int_a^b f(x)\,dx = F(b) - F(a)$$
+                  </div>
+                  <p class="text-xs text-ink-600 leading-relaxed math-plain">
+                    <strong class="text-ink-900">Meaning:</strong> We don't need infinite Riemann sums! Just find an antiderivative F(x) and subtract its values at the endpoints.
+                  </p>
+                </div>
+              </div>
+
+              <!-- Visual Relationship Diagram -->
+              <div class="p-6 rounded-2xl bg-burgundy-900 text-white border border-gold-500/30">
+                <h3 class="text-center font-bold text-base sm:text-lg mb-5">Differentiation &amp; Integration Are Inverse Processes</h3>
+                <div class="grid sm:grid-cols-3 gap-4 items-center text-center">
+                  <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                    <div class="text-xs text-gold-400 font-bold uppercase">Antiderivative</div>
+                    <div class="text-xl font-bold mt-1 math-plain">F(x)</div>
+                    <div class="text-[11px] text-rose-100 mt-1">Accumulated total</div>
+                  </div>
+                  <div class="space-y-2 text-xs font-bold math-plain">
+                    <div class="px-3 py-1.5 rounded-full bg-burgundy-600 border border-gold-400/30">Differentiate: d/dx &rarr;</div>
+                    <div class="px-3 py-1.5 rounded-full bg-gold-600 text-burgundy-950">&larr; Integrate: &#8747;</div>
+                  </div>
+                  <div class="p-4 rounded-xl bg-white/10 border border-white/15">
+                    <div class="text-xs text-rose-200 font-bold uppercase">Rate Function</div>
+                    <div class="text-xl font-bold mt-1 math-plain">f(x) = F'(x)</div>
+                    <div class="text-[11px] text-rose-100 mt-1">Instantaneous rate</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Step-by-Step Guide -->
+              <div>
+                <h3 class="text-lg font-bold text-burgundy-900 mb-3">How to Apply FTC Part 2 Step-by-Step</h3>
+                <div class="space-y-2.5">
+                  <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                    <span class="w-6 h-6 rounded-full bg-burgundy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                    <div class="text-sm text-ink-600 math-plain"><strong class="text-ink-900">Identify the integrand f(x)</strong> and the limits a (lower) and b (upper).</div>
+                  </div>
+                  <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                    <span class="w-6 h-6 rounded-full bg-burgundy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                    <div class="text-sm text-ink-600 math-plain"><strong class="text-ink-900">Find an antiderivative F(x)</strong> such that F'(x) = f(x).</div>
+                  </div>
+                  <div class="flex items-start gap-3 p-3.5 rounded-xl bg-rose-50 border border-rose-200">
+                    <span class="w-6 h-6 rounded-full bg-burgundy-700 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                    <div class="text-sm text-ink-600 math-plain"><strong class="text-ink-900">Evaluate F(b) &minus; F(a)</strong> using bracket notation [F(x)] from a to b.</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 04 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 05: SOLVED EXAMPLES                                     -->
+        <!-- ============================================================ -->
+        <section id="page-5" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 05 &bull; Worked Problems</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Solved Examples</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">
+                Three complete step-by-step solutions demonstrating polynomial, trigonometric, and exponential integrals.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              <!-- Example 1 -->
+              <div class="rounded-2xl border border-rose-200 overflow-hidden shadow-2xs">
+                <div class="bg-rose-100 px-5 py-3.5 border-b border-rose-200 flex flex-wrap justify-between items-center gap-2">
+                  <div class="font-bold text-burgundy-900">Example 1 — Polynomial Integral</div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-burgundy-700 text-white text-xs font-bold">Power Rule</span>
+                </div>
+                <div class="p-5 grid md:grid-cols-12 gap-5 items-center">
+                  <div class="md:col-span-8 space-y-2 text-sm text-ink-600">
+                    <div class="text-lg text-ink-900 mb-2">
+                      $$\int_0^2 (3x^2 + 2x)\,dx$$
+                    </div>
+                    <p class="math-plain"><strong class="text-ink-900">Step 1 (Antiderivative):</strong> Use $\int x^n\,dx = \frac{x^{n+1}}{n+1}$ to get $F(x) = x^3 + x^2$.</p>
+                    <p class="math-plain"><strong class="text-ink-900">Step 2 (Apply Limits):</strong> $[x^3 + x^2]_0^2 = (2^3 + 2^2) - (0^3 + 0^2)$</p>
+                    <p class="math-plain"><strong class="text-ink-900">Step 3 (Simplify):</strong> $(8 + 4) - (0 + 0) = 12$</p>
+                    <div class="inline-block mt-2 px-4 py-1.5 rounded-xl bg-rose-100 border border-gold-500/40 text-burgundy-900 font-extrabold">
+                      Final Answer: 12
+                    </div>
+                  </div>
+                  <div class="md:col-span-4 bg-rose-50 p-3 rounded-xl border border-rose-200">
+                    <svg viewBox="0 0 180 120" class="w-full h-auto">
+                      <path d="M 30 100 Q 90 90, 145 18 L 145 100 Z" fill="#8E243D" opacity="0.25"/>
+                      <path d="M 30 100 Q 90 90, 145 18" fill="none" stroke="#6B1D2F" stroke-width="2.5"/>
+                      <line x1="20" y1="100" x2="165" y2="100" stroke="#5A4349" stroke-width="1.5"/>
+                      <line x1="30" y1="10" x2="30" y2="110" stroke="#5A4349" stroke-width="1.5"/>
+                      <text x="27" y="114" font-size="10" class="no-glyph-transform">0</text><text x="142" y="114" font-size="10" class="no-glyph-transform">2</text>
+                      <text x="85" y="85" font-size="10" font-weight="700" fill="#6B1D2F" class="no-glyph-transform">Area = 12</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Example 2 -->
+              <div class="rounded-2xl border border-rose-200 overflow-hidden shadow-2xs">
+                <div class="bg-rose-50 px-5 py-3.5 border-b border-rose-200 flex flex-wrap justify-between items-center gap-2">
+                  <div class="font-bold text-burgundy-900">Example 2 — Trigonometric Integral</div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-gold-600 text-white text-xs font-bold">Trig Rule</span>
+                </div>
+                <div class="p-5 grid md:grid-cols-12 gap-5 items-center">
+                  <div class="md:col-span-8 space-y-2 text-sm text-ink-600">
+                    <div class="text-lg text-ink-900 mb-2">
+                      $$\int_0^{\pi/2} \sin(x)\,dx$$
+                    </div>
+                    <p class="math-plain"><strong class="text-ink-900">Step 1 (Antiderivative):</strong> Since $\frac{d}{dx}[-\cos(x)] = \sin(x)$, we get $F(x) = -\cos(x)$.</p>
+                    <p class="math-plain"><strong class="text-ink-900">Step 2 (Apply Limits):</strong> $[-\cos(x)]_0^{\pi/2} = (-\cos(\pi/2)) - (-\cos(0))$</p>
+                    <p class="math-plain"><strong class="text-ink-900">Step 3 (Simplify):</strong> $(-0) - (-1) = 1$</p>
+                    <div class="inline-block mt-2 px-4 py-1.5 rounded-xl bg-rose-100 border border-gold-500/40 text-burgundy-900 font-extrabold">
+                      Final Answer: 1
+                    </div>
+                  </div>
+                  <div class="md:col-span-4 bg-rose-50 p-3 rounded-xl border border-rose-200">
+                    <svg viewBox="0 0 180 120" class="w-full h-auto">
+                      <path d="M 30 100 Q 80 18, 145 18 L 145 100 Z" fill="#C89D54" opacity="0.32"/>
+                      <path d="M 30 100 Q 80 18, 145 18" fill="none" stroke="#A87F3A" stroke-width="2.5"/>
+                      <line x1="20" y1="100" x2="165" y2="100" stroke="#5A4349" stroke-width="1.5"/>
+                      <line x1="30" y1="10" x2="30" y2="110" stroke="#5A4349" stroke-width="1.5"/>
+                      <text x="27" y="114" font-size="10" class="no-glyph-transform">0</text><text x="135" y="114" font-size="10" class="no-glyph-transform">&pi;/2</text>
+                      <text x="85" y="75" font-size="10" font-weight="700" fill="#A87F3A" class="no-glyph-transform">Area = 1</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Example 3 -->
+              <div class="rounded-2xl border border-rose-200 overflow-hidden shadow-2xs">
+                <div class="bg-rose-100 px-5 py-3.5 border-b border-rose-200 flex flex-wrap justify-between items-center gap-2">
+                  <div class="font-bold text-burgundy-900">Example 3 — Exponential Integral</div>
+                  <span class="px-2.5 py-0.5 rounded-full bg-burgundy-900 text-gold-400 text-xs font-bold">Exponential Rule</span>
+                </div>
+                <div class="p-5 grid md:grid-cols-12 gap-5 items-center">
+                  <div class="md:col-span-8 space-y-2 text-sm text-ink-600">
+                    <div class="text-lg text-ink-900 mb-2">
+                      $$\int_0^1 e^x\,dx$$
+                    </div>
+                    <p class="math-plain"><strong class="text-ink-900">Step 1 (Antiderivative):</strong> The derivative of $e^x$ is $e^x$, so $F(x) = e^x$.</p>
+                    <p class="math-plain"><strong class="text-ink-900">Step 2 (Apply Limits):</strong> $[e^x]_0^1 = e^1 - e^0$</p>
+                    <p class="math-plain"><strong class="text-ink-900">Step 3 (Simplify):</strong> $e - 1 \approx 2.71828 - 1 = 1.718$</p>
+                    <div class="inline-block mt-2 px-4 py-1.5 rounded-xl bg-rose-100 border border-gold-500/40 text-burgundy-900 font-extrabold">
+                      Final Answer: $e - 1 \approx 1.718$
+                    </div>
+                  </div>
+                  <div class="md:col-span-4 bg-rose-50 p-3 rounded-xl border border-rose-200">
+                    <svg viewBox="0 0 180 120" class="w-full h-auto">
+                      <path d="M 30 78 Q 95 62, 145 20 L 145 100 L 30 100 Z" fill="#4A111E" opacity="0.24"/>
+                      <path d="M 30 78 Q 95 62, 145 20" fill="none" stroke="#4A111E" stroke-width="2.5"/>
+                  <div class="space-y-2 text-sm bg-rose-50 p-4 rounded-xl border border-rose-200">
+                    <div class="font-bold text-burgundy-900 mb-1">Essential Formulas</div>
+                    <div>&bull; $\int_a^b f(x)\,dx = \lim_{n \to \infty} \sum_{i=1}^{n} f(x_i^*)\,\Delta x$</div>
+                    <div>&bull; $\int_a^b f(x)\,dx = F(b) - F(a)$</div>
+                    <div>&bull; $\int_a^a f(x)\,dx = 0 \quad | \quad \int_a^b f(x)\,dx = -\int_b^a f(x)\,dx$</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 05 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 06: INTERACTIVE GEOGEBRA LAB                            -->
+        <!-- ============================================================ -->
+        <section id="page-6" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 06 &bull; Interactive Lab</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Explore the Area Under a Curve!</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl math-plain">
+                Experiment with functions, integration limits a and b, and rectangle counts n in real time.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-6">
+              <div class="rounded-2xl border-2 border-rose-200 bg-rose-50 p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                  <h3 class="font-bold text-burgundy-900 text-lg">Built-in Interactive Area Explorer</h3>
+                  <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-burgundy-700 text-white">Ready to Use</span>
+                </div>
+
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
+                  <div class="bg-white p-3 rounded-xl border border-rose-200">
+                    <label class="text-[11px] font-bold uppercase text-ink-600 block mb-1 math-plain">Function f(x)</label>
+                    <select id="lab-fn" onchange="drawLab()" class="w-full text-xs font-bold text-ink-900 bg-transparent focus:outline-none">
+                      <option value="quad">0.2x² + 0.5</option>
+                      <option value="sin">sin(x) + 1.5</option>
+                      <option value="cubic">0.08x³ + 0.5</option>
+                      <option value="linear">0.6x + 0.8</option>
+                    </select>
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-rose-200">
+                    <div class="flex justify-between text-[11px] font-bold text-ink-900 mb-1 math-plain">
+                      <span>Lower limit a</span><span id="lab-a-val" class="text-burgundy-700">0.5</span>
+                    </div>
+                    <input id="lab-a" type="range" min="0" max="2.5" step="0.1" value="0.5" oninput="drawLab()" class="w-full accent-burgundy-700" />
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-rose-200">
+                    <div class="flex justify-between text-[11px] font-bold text-ink-900 mb-1 math-plain">
+                      <span>Upper limit b</span><span id="lab-b-val" class="text-gold-600">3.5</span>
+                    </div>
+                    <input id="lab-b" type="range" min="1.5" max="4.5" step="0.1" value="3.5" oninput="drawLab()" class="w-full accent-gold-600" />
+                  </div>
+                  <div class="bg-white p-3 rounded-xl border border-rose-200">
+                    <div class="flex justify-between text-[11px] font-bold text-ink-900 mb-1 math-plain">
+                      <span>Rectangles n</span><span id="lab-n-val" class="text-burgundy-900">12</span>
+                    </div>
+                    <input id="lab-n" type="range" min="2" max="50" step="1" value="12" oninput="drawLab()" class="w-full accent-burgundy-900" />
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-xl border border-rose-200 p-2">
+                  <canvas id="labCanvas" class="w-full h-64 sm:h-72 block"></canvas>
+                </div>
+
+                <div class="mt-3 p-3 rounded-xl bg-burgundy-900 text-white flex flex-wrap items-center justify-between gap-2 text-sm border border-gold-500/30 math-plain">
+                  <span class="text-rose-100">Estimated Definite Integral <span class="int-box"><span class="int-sym">&#8747;</span><span class="int-limits"><span>b</span><span>a</span></span></span> f(x) dx:</span>
+                  <span id="lab-result" class="font-extrabold text-gold-400 text-base">—</span>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 06 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============================================================ -->
+        <!-- PAGE 07: VIDEO LESSON, QUIZ AND REVISION                     -->
+        <!-- ============================================================ -->
+        <section id="page-7" class="ebook-page">
+          <div class="bg-white rounded-3xl shadow-xs border border-rose-200 overflow-hidden">
+            <div class="bg-gradient-to-r from-burgundy-900 via-burgundy-700 to-burgundy-600 text-white p-6 sm:p-8 border-b border-gold-500/30">
+              <div class="text-xs font-bold uppercase tracking-widest text-gold-400 mb-2">Chapter 07 &bull; Multimedia &amp; Assessment</div>
+              <h2 class="font-serif text-2xl sm:text-4xl font-bold">Video Lesson, Quiz &amp; Revision</h2>
+              <p class="text-rose-100 mt-2 text-sm sm:text-base max-w-2xl">
+                Watch the lesson, explore short AI reels, test yourself across 3 difficulty levels, and review key formulas.
+              </p>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-10">
+
+              <!-- SECTION A: YouTube Video Lesson -->
+              <div class="space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-extrabold uppercase text-burgundy-700">Section A &bull; Video Lesson</div>
+                    <h3 class="text-xl font-bold text-burgundy-900">Watch and Learn: Definite Integrals Explained</h3>
+                  </div>
+                  <span class="px-3 py-1 rounded-full bg-rose-100 text-burgundy-900 border border-rose-200 text-xs font-bold">Duration: ~10 min</span>
+                </div>
+                <p class="text-sm text-ink-600">A clear visual walkthrough of area under a curve, Riemann sums, and the Fundamental Theorem of Calculus.</p>
+                <div id="youtube-embed-area" class="w-full aspect-video rounded-2xl bg-burgundy-950 text-white flex flex-col items-center justify-center p-6 text-center border border-gold-500/35">
+                  <div class="w-14 h-14 rounded-full bg-burgundy-600 border border-gold-400/50 flex items-center justify-center mb-3 shadow-lg">
+                    <svg class="w-7 h-7 text-gold-400 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                  </div>
+                  <div class="font-bold text-base">YouTube Video Embed Area</div>
+                  <div class="text-xs text-rose-200 mt-1" id="youtube-url-label">[INSERT YOUTUBE VIDEO URL]</div>
+                </div>
+                <div class="flex justify-end">
+                  <a id="youtube-open-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="return handlePlaceholderLink(event, 'YOUTUBE_URL')" class="px-4 py-2 rounded-xl bg-burgundy-700 hover:bg-burgundy-600 text-white text-xs font-bold shadow transition">
+                    WATCH ON YOUTUBE &#8599;
+                  </a>
+                </div>
+              </div>
+
+              <!-- SECTION C: Two 9:16 AI Short Videos -->
+              <div>
+                <div class="text-xs font-extrabold uppercase text-gold-600 mb-1">Section B &bull; Short AI Videos</div>
+                <h3 class="text-xl font-bold text-burgundy-900 mb-4">Quick Concept Reels (9:16)</h3>
+                <div class="grid sm:grid-cols-2 gap-6 max-w-2xl">
+                  <div class="rounded-2xl border border-rose-200 overflow-hidden bg-white shadow-2xs flex flex-col">
+                    <div class="aspect-[9/16] max-h-80 bg-gradient-to-br from-burgundy-950 via-burgundy-800 to-burgundy-600 text-white p-5 flex flex-col justify-between border-b border-gold-500/30">
+                      <span class="self-start px-2.5 py-1 rounded-full bg-white/15 border border-gold-400/30 text-gold-400 text-[10px] font-bold uppercase">AI Reel 01</span>
+                      <div class="text-center">
+                        <div class="text-4xl font-serif text-gold-400 mb-2 no-glyph-transform">&#8747;</div>
+                        <div class="font-bold text-base">Definite Integrals in Real Life</div>
+                      </div>
+                      <div class="text-[11px] text-rose-200 text-center" id="reel1-url-label">[INSERT REEL 1 LINK]</div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <p class="text-xs text-ink-600">Discover how definite integrals calculate accumulated quantities and areas in everyday situations.</p>
+                      <a id="reel1-open-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="return handlePlaceholderLink(event, 'REEL_1_URL')" class="w-full text-center py-2 rounded-xl bg-burgundy-900 hover:bg-burgundy-700 text-white text-xs font-bold transition">
+                        WATCH REEL 1 &#8599;
+                      </a>
+                    </div>
+                  </div>
+                  <div class="rounded-2xl border border-rose-200 overflow-hidden bg-white shadow-2xs flex flex-col">
+                    <div class="aspect-[9/16] max-h-80 bg-gradient-to-br from-burgundy-700 via-burgundy-900 to-burgundy-950 text-white p-5 flex flex-col justify-between border-b border-gold-500/30">
+                      <span class="self-start px-2.5 py-1 rounded-full bg-white/15 border border-gold-400/30 text-gold-400 text-[10px] font-bold uppercase">AI Reel 02</span>
+                      <div class="text-center">
+                        <div class="text-4xl font-serif text-gold-400 mb-2 no-glyph-transform">F(b) &minus; F(a)</div>
+                        <div class="font-bold text-base">Solve Definite Integrals Faster!</div>
+                      </div>
+                      <div class="text-[11px] text-rose-200 text-center" id="reel2-url-label">[INSERT REEL 2 LINK]</div>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                      <p class="text-xs text-ink-600">Learn a useful technique for solving definite integral problems using the Fundamental Theorem of Calculus.</p>
+                      <a id="reel2-open-btn" href="#" target="_blank" rel="noopener noreferrer" onclick="return handlePlaceholderLink(event, 'REEL_2_URL')" class="w-full text-center py-2 rounded-xl bg-burgundy-700 hover:bg-burgundy-600 text-white text-xs font-bold transition">
+                        WATCH REEL 2 &#8599;
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- BUILT-IN INTERACTIVE QUIZ (3 LEVELS x 5 QUESTIONS) -->
+              <div class="rounded-2xl border-2 border-rose-200 bg-rose-50 p-5 sm:p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                  <div>
+                    <div class="text-xs font-extrabold uppercase text-gold-600">Interactive Built-in Quiz</div>
+                    <h3 class="text-xl font-bold text-burgundy-900">Challenge Yourself (15 Questions)</h3>
+                  </div>
+                  <div class="px-3.5 py-1.5 rounded-full bg-burgundy-900 text-white text-xs font-bold border border-gold-500/30">
+                    Score: <span id="quiz-live-score" class="text-gold-400">0</span> / 5
+                  </div>
+                </div>
+
+                <div class="flex flex-wrap gap-2 mb-5">
+                  <button onclick="selectQuizLevel('easy')" id="tab-easy" class="px-4 py-2 rounded-xl text-xs font-bold bg-burgundy-700 text-white shadow transition">Level 1 — Easy</button>
+                  <button onclick="selectQuizLevel('medium')" id="tab-medium" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-ink-900 border border-rose-200 hover:bg-rose-100 transition">Level 2 — Medium</button>
+                  <button onclick="selectQuizLevel('advanced')" id="tab-advanced" class="px-4 py-2 rounded-xl text-xs font-bold bg-white text-ink-900 border border-rose-200 hover:bg-rose-100 transition">Level 3 — Advanced</button>
+                </div>
+
+                <!-- Student Name Input for Gradebook -->
+                <div class="mb-4 flex flex-wrap items-center gap-3 p-3.5 rounded-2xl bg-white border border-rose-200 shadow-2xs">
+                  <label for="quiz-student-name" class="text-xs font-bold text-burgundy-900 whitespace-nowrap">Student Name:</label>
+                  <input id="quiz-student-name" type="text" placeholder="Enter your name to save your grade..." class="flex-1 min-w-[200px] px-3 py-1.5 rounded-xl border border-rose-200 text-xs sm:text-sm focus:outline-none focus:border-burgundy-600 bg-rose-50/40" />
+                  <span class="text-[11px] text-ink-600">Grades are saved automatically on completion.</span>
+                </div>
+
+                <!-- Quiz Live Progress Bar -->
+                <div class="mb-5 p-4 rounded-2xl bg-white border border-rose-200 shadow-2xs">
+                  <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-bold mb-2">
+                    <span class="text-burgundy-900">
+                      Progress: <span id="quiz-answered-count">0</span> / 5 answered
+                      <span id="quiz-set-badge" class="ml-2 px-2 py-0.5 rounded-full bg-rose-100 text-burgundy-700 border border-rose-200 text-[10px]">Set A</span>
+                    </span>
+                    <span id="quiz-live-pct" class="text-gold-600">0%</span>
+                  </div>
+                  <div class="w-full h-2.5 bg-rose-100 rounded-full overflow-hidden">
+                    <div id="quiz-progress-bar" class="h-full bg-gradient-to-r from-burgundy-700 via-burgundy-600 to-gold-500 transition-all duration-300" style="width: 0%"></div>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] text-ink-600 mt-1.5">
+                    <span>Correct: <strong id="quiz-correct-count" class="text-emerald-700">0</strong> &bull; Incorrect: <strong id="quiz-wrong-count" class="text-burgundy-700">0</strong></span>
+                    <span>Pass requirement: <strong class="text-burgundy-900">70%</strong></span>
+                  </div>
+                </div>
+
+                <div id="quiz-container" class="space-y-4"></div>
+
+                <div id="quiz-summary" class="hidden mt-5 p-5 rounded-2xl bg-gradient-to-r from-burgundy-900 to-burgundy-700 text-white text-center border border-gold-500/30">
+                  <div id="quiz-status-badge" class="text-xs uppercase tracking-widest text-gold-400 font-bold">Level Complete</div>
+                  <div id="quiz-final-score" class="text-3xl font-extrabold my-2">5 / 5 (100%)</div>
+                  <p id="quiz-final-msg" class="text-sm text-rose-100 mb-4">Outstanding mastery of definite integrals!</p>
+                  <button id="quiz-retry-btn" onclick="retryQuiz()" class="px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-burgundy-950 text-xs font-extrabold transition">
+                    TRY AGAIN
+                  </button>
+                </div>
+
+                <!-- Student Grades Table (Saved in localStorage + Excel CSV Export) -->
+                <div class="mt-6 pt-5 border-t border-rose-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                      <div class="text-xs font-extrabold uppercase text-burgundy-700">Gradebook</div>
+                      <h4 class="text-base font-bold text-burgundy-900">Saved Quiz Results Table</h4>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                      <button onclick="exportQuizResultsCSV()" class="px-3.5 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold shadow-xs transition flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        <span>Export Excel (.csv)</span>
+                      </button>
+                      <button onclick="clearQuizResults()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-burgundy-900 text-xs font-bold border border-rose-200 transition">
+                        Clear Table
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="overflow-x-auto rounded-2xl border border-rose-200 bg-white">
+                    <table class="w-full text-xs text-left">
+                      <thead class="bg-burgundy-900 text-white">
+                        <tr>
+                          <th class="px-3 py-2.5 font-semibold">#</th>
+                          <th class="px-3 py-2.5 font-semibold">Student</th>
+                          <th class="px-3 py-2.5 font-semibold">Level</th>
+                          <th class="px-3 py-2.5 font-semibold">Set</th>
+                          <th class="px-3 py-2.5 font-semibold">Score</th>
+                          <th class="px-3 py-2.5 font-semibold">%</th>
+                          <th class="px-3 py-2.5 font-semibold">Status</th>
+                          <th class="px-3 py-2.5 font-semibold">Date</th>
+                        </tr>
+                      </thead>
+                      <tbody id="quiz-results-tbody" class="divide-y divide-rose-100">
+                        <tr><td colspan="8" class="px-3 py-4 text-center text-ink-600 italic">No quiz results saved yet. Complete a quiz to record a grade.</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SECTION D: Final Revision Checklist -->
+              <div class="rounded-2xl border border-rose-200 p-5 sm:p-6 bg-white">
+                <div class="text-xs font-extrabold uppercase text-burgundy-700 mb-1">Section D &bull; Final Revision</div>
+                <h3 class="text-xl font-bold text-burgundy-900 mb-4">Key Formulas &amp; Student Checklist</h3>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div class="space-y-2 text-sm bg-rose-50 p-4 rounded-xl border border-rose-200 math-plain">
+                    <div class="font-bold text-burgundy-900 mb-1">Essential Formulas</div>
+                    <div>&bull; <span class="int-box"><span class="int-sym">&#8747;</span><span class="int-limits"><span>b</span><span>a</span></span></span> f(x) dx = lim(n &rarr; &infin;) &Sigma;[i=1..n] f(x_i*) &Delta;x</div>
+                    <div>&bull; <span class="int-box"><span class="int-sym">&#8747;</span><span class="int-limits"><span>b</span><span>a</span></span></span> f(x) dx = F(b) &minus; F(a)</div>
+                    <div>&bull; <span class="int-box"><span class="int-sym">&#8747;</span><span class="int-limits"><span>a</span><span>a</span></span></span> f(x) dx = 0 &nbsp;|&nbsp; <span class="int-box"><span class="int-sym">&#8747;</span><span class="int-limits"><span>b</span><span>a</span></span></span> = &minus; <span class="int-box"><span class="int-sym">&#8747;</span><span class="int-limits"><span>a</span><span>b</span></span></span></div>
+                  </div>
+                  <div class="space-y-2 text-sm text-ink-600">
+                    <div class="font-bold text-burgundy-900 mb-1">Mastery Checklist</div>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chk-1" class="mastery-chk accent-burgundy-700 w-4 h-4 rounded" onchange="saveChecklistState()" /> I understand signed area and accumulation.</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chk-2" class="mastery-chk accent-burgundy-700 w-4 h-4 rounded" onchange="saveChecklistState()" /> I can approximate area using Riemann sums.</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chk-3" class="mastery-chk accent-burgundy-700 w-4 h-4 rounded" onchange="saveChecklistState()" /> I can apply the 7 properties of integrals.</label>
+                    <label class="flex items-center gap-2 cursor-pointer"><input type="checkbox" id="chk-4" class="mastery-chk accent-burgundy-700 w-4 h-4 rounded" onchange="saveChecklistState()" /> I can evaluate integrals using FTC Part 2.</label>
+                  </div>
+                </div>
+
+                <!-- Student Feedback Form (Saved in localStorage) -->
+                <div class="mt-6 pt-5 border-t border-rose-200">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                    <div>
+                      <div class="text-xs font-extrabold uppercase text-gold-600">Reflection &amp; Feedback</div>
+                      <h4 class="text-base font-bold text-burgundy-900">Leave Your Feedback</h4>
+                    </div>
+                    <button onclick="downloadFeedbackTxt()" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-burgundy-900 text-xs font-bold border border-rose-200 transition">
+                      Download Feedback (.txt)
+                    </button>
+                  </div>
+
+                  <div class="grid sm:grid-cols-3 gap-3 mb-3">
+                    <input id="fb-name" type="text" placeholder="Your name (optional)" class="sm:col-span-2 px-3.5 py-2 rounded-xl border border-rose-200 text-xs sm:text-sm focus:outline-none focus:border-burgundy-600 bg-rose-50/40" />
+                    <select id="fb-rating" class="px-3.5 py-2 rounded-xl border border-rose-200 text-xs sm:text-sm font-semibold text-burgundy-900 focus:outline-none focus:border-burgundy-600 bg-rose-50/40">
+                      <option value="5">5 / 5 — Excellent</option>
+                      <option value="4">4 / 5 — Very Good</option>
+                      <option value="3">3 / 5 — Good</option>
+                      <option value="2">2 / 5 — Needs Work</option>
+                      <option value="1">1 / 5 — Hard</option>
+                    </select>
+                  </div>
+
+                  <textarea id="fb-text" rows="3" placeholder="What did you learn or what was difficult?" class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 text-xs sm:text-sm focus:outline-none focus:border-burgundy-600 bg-rose-50/40 mb-3"></textarea>
+
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="saveStudentFeedback()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-burgundy-900 to-burgundy-700 hover:opacity-95 text-white text-xs font-bold shadow transition">
+                      Save Feedback
+                    </button>
+                    <button onclick="clearStudentFeedback()" class="px-3 py-2 rounded-xl text-xs font-semibold text-ink-600 hover:text-burgundy-900 hover:bg-rose-100 transition">
+                      Clear Saved Feedback
+                    </button>
+                  </div>
+
+                  <div id="fb-list" class="mt-4 space-y-2.5"></div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-rose-100 flex justify-between items-center text-xs text-ink-600 font-semibold">
+                <span>THE WORLD OF DEFINITE INTEGRALS</span>
+                <span>Page 07 / 07</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <!-- ==================== BOTTOM PAGINATION ==================== -->
+      <div class="w-full max-w-4xl mx-auto mt-6 flex items-center justify-between gap-4">
+        <button id="prev-btn" onclick="prevPage()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-white border border-rose-200 text-burgundy-900 font-bold text-xs sm:text-sm hover:bg-rose-100 disabled:opacity-40 disabled:cursor-not-allowed shadow-2xs transition flex items-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+          <span>Previous Page</span>
+        </button>
+
+        <span id="bottom-page-indicator" class="text-xs font-bold text-ink-600">Cover Page</span>
+
+        <button id="next-btn" onclick="nextPage()" class="px-4 sm:px-5 py-2.5 rounded-xl bg-burgundy-700 text-white font-bold text-xs sm:text-sm hover:bg-burgundy-600 disabled:opacity-40 disabled:cursor-not-allowed shadow-sm transition flex items-center gap-2">
+          <span>Next Page</span>
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- ==================== EDIT AUTHORS & LINKS MODAL ==================== -->
+  <div id="edit-modal" class="fixed inset-0 z-50 hidden bg-burgundy-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl border border-rose-200 shadow-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto">
+      <div class="bg-gradient-to-r from-burgundy-900 to-burgundy-700 text-white px-6 py-4 flex items-center justify-between border-b border-gold-500/30">
+        <div>
+          <div class="text-[10px] uppercase tracking-widest text-gold-400 font-bold">Textbook Settings</div>
+          <h3 class="font-serif text-lg font-bold">Edit Authors &amp; External Links</h3>
+        </div>
+        <button onclick="closeEditModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-sm font-bold">&#10005;</button>
+      </div>
+
+      <div class="p-6 space-y-4 text-xs sm:text-sm">
+        <div>
+          <label class="block font-bold text-burgundy-900 mb-1">Group Members’ Names (Authors)</label>
+          <input id="input-authors" type="text" class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-burgundy-600" placeholder="e.g. Aruzhan, Dias, Madiyar" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-burgundy-900 mb-1">University</label>
+          <input id="input-university" type="text" class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-burgundy-600" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-burgundy-900 mb-1">YouTube Video URL</label>
+          <input id="input-youtube" type="url" class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-burgundy-600" placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..." />
+        </div>
+
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-burgundy-900 mb-1">AI Reel 1 Link</label>
+            <input id="input-reel1" type="url" class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-burgundy-600" placeholder="https://..." />
+          </div>
+          <div>
+            <label class="block font-bold text-burgundy-900 mb-1">AI Reel 2 Link</label>
+            <input id="input-reel2" type="url" class="w-full px-3.5 py-2 rounded-xl border border-rose-200 focus:outline-none focus:border-burgundy-600" placeholder="https://..." />
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-rose-100 flex flex-wrap items-center justify-between gap-2">
+          <button onclick="resetCustomConfig()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-burgundy-900 font-bold text-xs transition">
+            Reset Defaults
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="closeEditModal()" class="px-4 py-2 rounded-xl border border-rose-200 text-ink-600 font-bold text-xs hover:bg-rose-50 transition">
+              Cancel
+            </button>
+            <button onclick="saveCustomConfig()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-burgundy-900 to-burgundy-700 text-white font-bold text-xs shadow transition">
+              Save Changes
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const DEFAULT_CONFIG = {
+      AUTHORS: "Madibek Nurzhan, Tanirbergen Yerlan, Sakypbek Saida",
+      UNIVERSITY: "Suleyman Demirel University (SDU)",
+      YOUTUBE_URL: "https://youtu.be/IL9mg97RyQk?si=30jh1tI4Jd5BZ5sv",
+      REEL_1_URL: "https://youtube.com/shorts/n_WCc3A9bK0?si=wlLredUmIBNHvnm9",
+      REEL_2_URL: "https://youtube.com/shorts/AIfRs0NxOOY?si=p-4z03VMZeMfaYmo"
+    };
+
+    const STORAGE_KEY = "SDU_DEFINITE_INTEGRALS_CONFIG_V2";
+    const FEEDBACK_KEY = "SDU_DEFINITE_INTEGRALS_FEEDBACK_V1";
+    const CHECKLIST_KEY = "SDU_DEFINITE_INTEGRALS_CHECKLIST_V1";
+    const QUIZ_RESULTS_KEY = "SDU_DEFINITE_INTEGRALS_QUIZ_RESULTS_V1";
+
+    function loadConfig() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return { ...DEFAULT_CONFIG, ...JSON.parse(saved) };
+      } catch (e) {
+        console.warn("Could not read saved config:", e);
+      }
+      return { ...DEFAULT_CONFIG };
+    }
+
+    let CONFIG = loadConfig();
+
+    function extractYouTubeId(url) {
+      if (!url || isPlaceholder(url)) return null;
+      const match = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+      return match ? match[1] : null;
+    }
+
+    function openEditModal() {
+      document.getElementById("input-authors").value = CONFIG.AUTHORS;
+      document.getElementById("input-university").value = CONFIG.UNIVERSITY;
+      document.getElementById("input-youtube").value = CONFIG.YOUTUBE_URL;
+      document.getElementById("input-reel1").value = CONFIG.REEL_1_URL;
+      document.getElementById("input-reel2").value = CONFIG.REEL_2_URL;
+      document.getElementById("edit-modal").classList.remove("hidden");
+    }
+
+    function closeEditModal() {
+      document.getElementById("edit-modal").classList.add("hidden");
+    }
+
+    function saveCustomConfig() {
+      CONFIG = {
+        AUTHORS: document.getElementById("input-authors").value.trim() || DEFAULT_CONFIG.AUTHORS,
+        UNIVERSITY: document.getElementById("input-university").value.trim() || DEFAULT_CONFIG.UNIVERSITY,
+        YOUTUBE_URL: document.getElementById("input-youtube").value.trim() || DEFAULT_CONFIG.YOUTUBE_URL,
+        REEL_1_URL: document.getElementById("input-reel1").value.trim() || DEFAULT_CONFIG.REEL_1_URL,
+        REEL_2_URL: document.getElementById("input-reel2").value.trim() || DEFAULT_CONFIG.REEL_2_URL
+      };
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(CONFIG));
+      } catch (e) {
+        console.warn("Could not save config to localStorage:", e);
+      }
+      applyConfig();
+      closeEditModal();
+      showToast("Saved authors and links!");
+    }
+
+    function resetCustomConfig() {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+      CONFIG = { ...DEFAULT_CONFIG };
+      applyConfig();
+      openEditModal();
+      showToast("Reset to default settings.");
+    }
+
+    function isPlaceholder(url) {
+      return !url || url.trim().startsWith("[");
+    }
+
+    function handlePlaceholderLink(e, key) {
+      const val = CONFIG[key];
+      if (isPlaceholder(val)) {
+        e.preventDefault();
+        showToast(`Click "Edit Info" or set CONFIG.${key} to add your link.`);
+        return false;
+      }
+      return true;
+    }
+
+    function applyConfig() {
+      const authorsEl = document.getElementById("cover-authors");
+      const uniEl = document.getElementById("cover-university");
+      if (authorsEl) authorsEl.textContent = CONFIG.AUTHORS;
+      if (uniEl) uniEl.textContent = CONFIG.UNIVERSITY;
+
+      const links = [
+        { key: "YOUTUBE_URL", btn: "youtube-open-btn", label: "youtube-url-label" },
+        { key: "REEL_1_URL", btn: "reel1-open-btn", label: "reel1-url-label" },
+        { key: "REEL_2_URL", btn: "reel2-open-btn", label: "reel2-url-label" }
+      ];
+      links.forEach(({ key, btn, label }) => {
+        const val = CONFIG[key];
+        const btnEl = document.getElementById(btn);
+        const lblEl = document.getElementById(label);
+        if (lblEl) lblEl.textContent = val;
+        if (btnEl) btnEl.href = isPlaceholder(val) ? "#" : val;
+      });
+
+      const ytArea = document.getElementById("youtube-embed-area");
+      if (ytArea) {
+        const ytId = extractYouTubeId(CONFIG.YOUTUBE_URL);
+        if (ytId) {
+          ytArea.className = "w-full aspect-video rounded-2xl overflow-hidden border border-gold-500/35 bg-burgundy-950";
+          ytArea.innerHTML = `<iframe src="https://www.youtube.com/embed/${ytId}" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen title="YouTube Lesson"></iframe>`;
+        } else {
+          ytArea.className = "w-full aspect-video rounded-2xl bg-burgundy-950 text-white flex flex-col items-center justify-center p-6 text-center border border-gold-500/35";
+          ytArea.innerHTML = `<div class="w-14 h-14 rounded-full bg-burgundy-600 border border-gold-400/50 flex items-center justify-center mb-3 shadow-lg"><svg class="w-7 h-7 text-gold-400 ml-1" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div><div class="font-bold text-base">YouTube Video Embed Area</div><div class="text-xs text-rose-200 mt-1" id="youtube-url-label">${CONFIG.YOUTUBE_URL}</div>`;
+        }
+      }
+    }
+
+    function saveChecklistState() {
+      const state = {};
+      document.querySelectorAll(".mastery-chk").forEach(chk => {
+        state[chk.id] = chk.checked;
+      });
+      try {
+        localStorage.setItem(CHECKLIST_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Could not save checklist:", e);
+      }
+    }
+
+    function loadChecklistState() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CHECKLIST_KEY) || "{}");
+        document.querySelectorAll(".mastery-chk").forEach(chk => {
+          if (saved[chk.id] !== undefined) chk.checked = Boolean(saved[chk.id]);
+        });
+      } catch (e) {
+        console.warn("Could not load checklist:", e);
+      }
+    }
+
+    function getSavedFeedback() {
+      try {
+        return JSON.parse(localStorage.getItem(FEEDBACK_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function renderFeedbackList() {
+      const container = document.getElementById("fb-list");
+      if (!container) return;
+      const items = getSavedFeedback();
+      if (!items.length) {
+        container.innerHTML = `<div class="text-xs text-ink-600 italic">No feedback saved yet.</div>`;
+        return;
+      }
+      container.innerHTML = items.map(item => `
+        <div class="p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-bold text-burgundy-900">${item.name}</span>
+            <span class="text-[11px] font-semibold text-gold-600">${item.rating}/5 &bull; ${item.date}</span>
+          </div>
+          <div class="text-ink-600 leading-relaxed">${item.text}</div>
+        </div>
+      `).join("");
+    }
+
+    function saveStudentFeedback() {
+      const nameInput = document.getElementById("fb-name");
+      const ratingInput = document.getElementById("fb-rating");
+      const textInput = document.getElementById("fb-text");
+      const text = textInput.value.trim();
+      if (!text) {
+        showToast("Please write a short feedback message first.");
+        return;
+      }
+      const name = nameInput.value.trim() || "Anonymous Student";
+      const rating = ratingInput.value;
+      const checkedCount = document.querySelectorAll(".mastery-chk:checked").length;
+      const entry = {
+        name,
+        rating,
+        text: text.replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+        checklist: `${checkedCount}/4`,
+        date: new Date().toLocaleDateString()
+      };
+      const items = getSavedFeedback();
+      items.unshift(entry);
+      try {
+        localStorage.setItem(FEEDBACK_KEY, JSON.stringify(items));
+      } catch (e) {
+        console.warn("Could not save feedback:", e);
+      }
+      textInput.value = "";
+      renderFeedbackList();
+      showToast("Feedback saved!");
+    }
+
+    function clearStudentFeedback() {
+      try { localStorage.removeItem(FEEDBACK_KEY); } catch (_) {}
+      renderFeedbackList();
+      showToast("Saved feedback cleared.");
+    }
+
+    function downloadFeedbackTxt() {
+      const items = getSavedFeedback();
+      if (!items.length) {
+        showToast("No saved feedback to download.");
+        return;
+      }
+      const lines = items.map((it, i) =>
+        `${i + 1}. ${it.name} | Rating: ${it.rating}/5 | Checklist: ${it.checklist} | Date: ${it.date}\n   ${it.text}`
+      ).join("\n\n");
+      const blob = new Blob([`THE WORLD OF DEFINITE INTEGRALS — STUDENT FEEDBACK\n\n${lines}\n`], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "student-feedback.txt";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("Downloaded student-feedback.txt!");
+    }
+
+    /* ---------------- NAVIGATION, TOC & TOAST ---------------- */
+    const CHAPTERS = [
+      { id: 0, code: "00", title: "Cover Page", short: "Cover" },
+      { id: 1, code: "01", title: "Introduction to Definite Integrals", short: "Intro" },
+      { id: 2, code: "02", title: "Riemann Sums", short: "Riemann" },
+      { id: 3, code: "03", title: "Properties of Integrals", short: "Properties" },
+      { id: 4, code: "04", title: "Fundamental Theorem of Calculus", short: "FTC" },
+      { id: 5, code: "05", title: "Solved Examples", short: "Examples" },
+      { id: 6, code: "06", title: "GeoGebra Interactive Lab", short: "GeoGebra" },
+      { id: 7, code: "07", title: "Video, Quiz & Revision", short: "Quiz & Video" }
+    ];
+
+    let currentPage = 0;
+    let toastTimer = null;
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      const msgEl = document.getElementById("toast-message");
+      if (!el || !msgEl) return;
+      msgEl.textContent = msg;
+      el.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function toggleSidebar(forceState) {
+      const sidebar = document.getElementById("sidebar");
+      const backdrop = document.getElementById("sidebar-backdrop");
+      if (!sidebar || !backdrop) return;
+      const isOpen = !sidebar.classList.contains("-translate-x-full");
+      const nextOpen = typeof forceState === "boolean" ? forceState : !isOpen;
+      if (nextOpen) {
+        sidebar.classList.remove("-translate-x-full");
+        backdrop.classList.remove("hidden");
+      } else {
+        sidebar.classList.add("-translate-x-full");
+        backdrop.classList.add("hidden");
+      }
+    }
+
+    function renderTOC() {
+      const nav = document.getElementById("toc-nav");
+      if (!nav) return;
+      nav.innerHTML = CHAPTERS.map(ch => {
+        const active = ch.id === currentPage;
+        const activeCls = active
+          ? "bg-gradient-to-r from-burgundy-900 to-burgundy-700 text-white shadow-sm border-gold-500/40"
+          : "bg-white hover:bg-rose-50 text-ink-900 border-transparent hover:border-rose-200";
+        const badgeCls = active
+          ? "bg-gold-500 text-burgundy-950 font-extrabold"
+          : "bg-rose-100 text-burgundy-700 font-bold";
+        return `
+          <button onclick="goToPage(${ch.id}); toggleSidebar(false);" class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center gap-3 ${activeCls}">
+            <span class="w-7 h-7 rounded-lg text-xs flex items-center justify-center shrink-0 ${badgeCls}">${ch.code}</span>
+            <span class="text-xs font-bold leading-snug line-clamp-2">${ch.title}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    function updateNavigationUI() {
+      const totalChapters = CHAPTERS.length - 1;
+      const pct = currentPage === 0 ? 0 : Math.round((currentPage / totalChapters) * 100);
+
+      const bar = document.getElementById("progress-bar");
+      if (bar) bar.style.width = `${pct}%`;
+
+      const pctText = document.getElementById("header-progress-text");
+      if (pctText) pctText.textContent = `${pct}% completed`;
+
+      const badgeText = currentPage === 0
+        ? "Cover Page"
+        : `Page ${String(currentPage).padStart(2, "0")} / ${String(totalChapters).padStart(2, "0")}`;
+
+      const hdrBadge = document.getElementById("header-page-badge");
+      if (hdrBadge) hdrBadge.textContent = badgeText;
+
+      const btmInd = document.getElementById("bottom-page-indicator");
+      if (btmInd) {
+        const ch = CHAPTERS[currentPage];
+        btmInd.textContent = currentPage === 0 ? "Cover Page" : `Page ${String(currentPage).padStart(2, "0")} / 07 • ${ch ? ch.short : ""}`;
+      }
+
+      const prevBtn = document.getElementById("prev-btn");
+      const nextBtn = document.getElementById("next-btn");
+      if (prevBtn) prevBtn.disabled = currentPage <= 0;
+      if (nextBtn) nextBtn.disabled = currentPage >= totalChapters;
+    }
+
+    function goToPage(pageNum) {
+      const clamped = Math.max(0, Math.min(CHAPTERS.length - 1, Number(pageNum) || 0));
+      currentPage = clamped;
+
+      document.querySelectorAll(".ebook-page").forEach((sec, idx) => {
+        if (idx === currentPage) sec.classList.add("active");
+        else sec.classList.remove("active");
+      });
+
+      renderTOC();
+      updateNavigationUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      requestAnimationFrame(() => {
+        if (currentPage === 2) drawRiemann();
+        if (currentPage === 6) drawLab();
+      });
+    }
+
+    function prevPage() {
+      if (currentPage > 0) goToPage(currentPage - 1);
+    }
+
+    function nextPage() {
+      if (currentPage < CHAPTERS.length - 1) goToPage(currentPage + 1);
+    }
+
+    document.getElementById("menu-toggle").addEventListener("click", () => toggleSidebar());
+
+    /* ---------------- PAGE 2: RIEMANN SUM CANVAS ---------------- */
+    let riemannMethod = "left";
+    const riemannFn = x => 0.2 * x * x + 0.5;
+    const riemannExact = (0.2 * 64) / 3 + 2;
+
+    function setRiemannMethod(m) {
+      riemannMethod = m;
+      ["left", "midpoint", "right"].forEach(k => {
+        const b = document.getElementById(`btn-rm-${k}`);
+        if (k === m) {
+          b.className = "flex-1 py-1.5 rounded-lg text-xs font-bold bg-burgundy-700 text-white transition";
+        } else {
+          b.className = "flex-1 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-ink-900 hover:bg-rose-200 transition";
+        }
+      });
+      drawRiemann();
+    }
+
+    function drawRiemann() {
+      const canvas = document.getElementById("riemannCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height, pad = 34;
+      const a = 0, b = 4, yMax = 4.2;
+      const n = parseInt(document.getElementById("riemann-n-slider").value, 10);
+      document.getElementById("riemann-n-val").textContent = n;
+
+      const xToPx = x => pad + ((x - a) / (b - a)) * (W - pad * 1.5);
+      const yToPx = y => H - pad - (y / yMax) * (H - pad * 1.5);
+
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(xToPx(i), yToPx(0)); ctx.lineTo(xToPx(i), yToPx(yMax)); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(xToPx(0), yToPx(i)); ctx.lineTo(xToPx(4), yToPx(i)); ctx.stroke();
+      }
+
+      const dx = (b - a) / n;
+      let sum = 0;
+      for (let i = 0; i < n; i++) {
+        const xL = a + i * dx;
+        const xR = xL + dx;
+        const xSample = riemannMethod === "left" ? xL : riemannMethod === "right" ? xR : (xL + xR) / 2;
+        const h = riemannFn(xSample);
+        sum += h * dx;
+
+        ctx.fillStyle = "rgba(142, 36, 61, 0.28)";
+        ctx.strokeStyle = "rgba(107, 29, 47, 0.85)";
+        ctx.lineWidth = 1;
+        const px = xToPx(xL), pw = xToPx(xR) - px;
+        const py = yToPx(h), ph = yToPx(0) - py;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeRect(px, py, pw, ph);
+      }
+
+      ctx.strokeStyle = "#4A111E";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (let s = 0; s <= 120; s++) {
+        const x = a + (s / 120) * (b - a);
+        const y = riemannFn(x);
+        if (s === 0) ctx.moveTo(xToPx(x), yToPx(y));
+        else ctx.lineTo(xToPx(x), yToPx(y));
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#231317";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xToPx(0), yToPx(0)); ctx.lineTo(xToPx(4) + 10, yToPx(0));
+      ctx.moveTo(xToPx(0), yToPx(0)); ctx.lineTo(xToPx(0), yToPx(yMax) - 6);
+      ctx.stroke();
+
+      document.getElementById("riemann-approx").textContent = sum.toFixed(4);
+      document.getElementById("riemann-error").textContent = Math.abs(sum - riemannExact).toFixed(4);
+    }
+
+    document.getElementById("riemann-n-slider").addEventListener("input", drawRiemann);
+
+    /* ---------------- PAGE 6: BUILT-IN AREA LAB ---------------- */
+    function getLabFn(name) {
+      if (name === "sin") return x => Math.sin(x) + 1.5;
+      if (name === "cubic") return x => 0.08 * x * x * x + 0.5;
+      if (name === "linear") return x => 0.6 * x + 0.8;
+      return x => 0.2 * x * x + 0.5;
+    }
+
+    function drawLab() {
+      const canvas = document.getElementById("labCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0) return;
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const W = rect.width, H = rect.height, pad = 34;
+      const fnName = document.getElementById("lab-fn").value;
+      const fn = getLabFn(fnName);
+      let a = parseFloat(document.getElementById("lab-a").value);
+      let b = parseFloat(document.getElementById("lab-b").value);
+      if (b <= a) b = a + 0.2;
+      const n = parseInt(document.getElementById("lab-n").value, 10);
+
+      document.getElementById("lab-a-val").textContent = a.toFixed(1);
+      document.getElementById("lab-b-val").textContent = b.toFixed(1);
+      document.getElementById("lab-n-val").textContent = n;
+
+      const xMin = 0, xMax = 4.5, yMax = 4.8;
+      const xToPx = x => pad + ((x - xMin) / (xMax - xMin)) * (W - pad * 1.5);
+      const yToPx = y => H - pad - (y / yMax) * (H - pad * 1.5);
+
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#e2e8f0";
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        ctx.beginPath(); ctx.moveTo(xToPx(i), yToPx(0)); ctx.lineTo(xToPx(i), yToPx(yMax)); ctx.stroke();
+      }
+
+      const dx = (b - a) / n;
+      let area = 0;
+      for (let i = 0; i < n; i++) {
+        const xL = a + i * dx;
+        const h = fn(xL + dx / 2);
+        area += h * dx;
+        ctx.fillStyle = "rgba(200, 157, 84, 0.34)";
+        ctx.strokeStyle = "rgba(107, 29, 47, 0.72)";
+        const px = xToPx(xL), pw = xToPx(xL + dx) - px;
+        const py = yToPx(h), ph = yToPx(0) - py;
+        ctx.fillRect(px, py, pw, ph);
+        ctx.strokeRect(px, py, pw, ph);
+      }
+
+      ctx.strokeStyle = "#231317";
+      ctx.lineWidth = 2.8;
+      ctx.beginPath();
+      for (let s = 0; s <= 120; s++) {
+        const x = xMin + (s / 120) * (xMax - xMin);
+        const y = fn(x);
+        if (s === 0) ctx.moveTo(xToPx(x), yToPx(y));
+        else ctx.lineTo(xToPx(x), yToPx(y));
+      }
+      ctx.stroke();
+
+      ctx.strokeStyle = "#231317";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xToPx(0), yToPx(0)); ctx.lineTo(xToPx(xMax) + 8, yToPx(0));
+      ctx.moveTo(xToPx(0), yToPx(0)); ctx.lineTo(xToPx(0), yToPx(yMax) - 6);
+      ctx.stroke();
+
+      document.getElementById("lab-result").textContent = `${area.toFixed(4)} square units`;
+    }
+
+    /* ---------------- PAGE 7: 3-LEVEL INTERACTIVE QUIZ ---------------- */
+    const QUIZ_SETS = {
+      easy: [
+        [
+          {
+            q: "What does a definite integral geometrically represent when $f(x) \\ge 0$?",
+            opts: ["Slope of the tangent line", "Area under the curve", "Maximum value of $f(x)$", "Perimeter of the curve"],
+            ans: 1,
+            exp: "When $f(x) \\ge 0$ on $[a, b]$, the definite integral equals the exact area between the curve and the $x$-axis."
+          },
+          {
+            q: "In $\\int_a^b f(x)\\,dx$, what is the number '$a$' called?",
+            opts: ["Upper limit", "Integrand", "Lower limit", "Constant of integration"],
+            ans: 2,
+            exp: "The lower limit '$a$' is the starting point of the interval $[a, b]$."
+          },
+          {
+            q: "Evaluate $\\int_5^5 (x^3 + 2x)\\,dx$:",
+            opts: ["0", "5", "25", "135"],
+            ans: 0,
+            exp: "By the zero-length interval property, any definite integral from $a$ to $a$ equals $0$."
+          },
+          {
+            q: "What is the value of $\\int_0^3 2\\,dx$?",
+            opts: ["2", "3", "6", "9"],
+            ans: 2,
+            exp: "This is a rectangle of height $2$ and width $3$, so area $= 2 \\times 3 = 6$."
+          },
+          {
+            q: "Does the result of a definite integral contain '$+C$'?",
+            opts: ["Yes, always", "No, $C$ cancels out", "Only for polynomials", "Only when $a = 0$"],
+            ans: 1,
+            exp: "In $F(b) + C - (F(a) + C)$, the constant $C$ cancels out completely."
+          }
+        ],
+        [
+          {
+            q: "In $\\int_a^b f(x)\\,dx$, what is the function $f(x)$ called?",
+            opts: ["Limit", "Integrand", "Differential", "Antiderivative"],
+            ans: 1,
+            exp: "The function inside the integral sign is called the integrand."
+          },
+          {
+            q: "What is the value of $\\int_1^5 3\\,dx$?",
+            opts: ["12", "15", "8", "3"],
+            ans: 0,
+            exp: "Height is $3$ and width is $5 - 1 = 4$, so area $= 3 \\times 4 = 12$."
+          },
+          {
+            q: "Evaluate $\\int_{-2}^{-2} \\sin(x)\\,dx$:",
+            opts: ["$-2$", "2", "0", "1"],
+            ans: 2,
+            exp: "Whenever the lower and upper limits are equal, the definite integral is $0$."
+          },
+          {
+            q: "If $f(x) < 0$ on $[a, b]$, what is the sign of $\\int_a^b f(x)\\,dx$?",
+            opts: ["Positive", "Negative", "Always zero", "Undefined"],
+            ans: 1,
+            exp: "Area below the $x$-axis contributes negative signed area."
+          },
+          {
+            q: "In $\\int_a^b f(x)\\,dx$, what does $dx$ indicate?",
+            opts: ["The upper limit", "Integration with respect to $x$", "The final answer", "A constant multiple"],
+            ans: 1,
+            exp: "$dx$ is the differential specifying the variable of integration."
+          }
+        ]
+      ],
+      medium: [
+        [
+          {
+            q: "If $\\int_1^4 f(x)\\,dx = 7$, what is $\\int_4^1 f(x)\\,dx$?",
+            opts: ["7", "$-7$", "$1/7$", "0"],
+            ans: 1,
+            exp: "Reversing the limits of integration changes the sign of the integral."
+          },
+          {
+            q: "If $\\int_0^2 f(x)\\,dx = 3$ and $\\int_2^5 f(x)\\,dx = 8$, find $\\int_0^5 f(x)\\,dx$:",
+            opts: ["5", "11", "24", "$-5$"],
+            ans: 1,
+            exp: "By the additivity property: $3 + 8 = 11$."
+          },
+          {
+            q: "Evaluate $\\int_0^2 3x^2\\,dx$:",
+            opts: ["4", "6", "8", "12"],
+            ans: 2,
+            exp: "Antiderivative is $x^3$. Evaluating $[x^3]_0^2$ gives $2^3 - 0^3 = 8$."
+          },
+          {
+            q: "If $\\int_1^3 f(x)\\,dx = 5$, what is $\\int_1^3 4f(x)\\,dx$?",
+            opts: ["9", "20", "1.25", "16"],
+            ans: 1,
+            exp: "By the constant multiple rule: $4 \\times 5 = 20$."
+          },
+          {
+            q: "Evaluate $\\int_0^1 (2x + 1)\\,dx$:",
+            opts: ["1", "2", "3", "4"],
+            ans: 1,
+            exp: "Antiderivative is $x^2 + x$. At $x = 1$ it is $2$; at $x = 0$ it is $0$. So $2 - 0 = 2$."
+          }
+        ],
+        [
+          {
+            q: "If $\\int_0^3 f(x)\\,dx = -4$, what is $\\int_3^0 f(x)\\,dx$?",
+            opts: ["$-4$", "4", "0", "12"],
+            ans: 1,
+            exp: "Swapping the limits negates the value: $-(-4) = 4$."
+          },
+          {
+            q: "If $\\int_1^3 f(x)\\,dx = 4$ and $\\int_3^6 f(x)\\,dx = 9$, find $\\int_1^6 f(x)\\,dx$:",
+            opts: ["5", "13", "36", "$-5$"],
+            ans: 1,
+            exp: "By additivity over intervals: $4 + 9 = 13$."
+          },
+          {
+            q: "Evaluate $\\int_0^3 2x\\,dx$:",
+            opts: ["3", "6", "9", "18"],
+            ans: 2,
+            exp: "Antiderivative is $x^2$. $[x^2]_0^3 = 3^2 - 0^2 = 9$."
+          },
+          {
+            q: "If $\\int_0^2 g(x)\\,dx = 6$, what is $\\int_0^2 5g(x)\\,dx$?",
+            opts: ["11", "30", "1.2", "25"],
+            ans: 1,
+            exp: "By the constant multiple rule: $5 \\times 6 = 30$."
+          },
+          {
+            q: "Evaluate $\\int_0^2 (3x^2 - 1)\\,dx$:",
+            opts: ["6", "8", "10", "5"],
+            ans: 0,
+            exp: "Antiderivative is $x^3 - x$. At $x = 2$: $8 - 2 = 6$; at $x = 0$: $0$."
+          }
+        ]
+      ],
+      advanced: [
+        [
+          {
+            q: "Evaluate $\\int_0^{\\pi/2} \\cos(x)\\,dx$:",
+            opts: ["$-1$", "0", "1", "$\\pi/2$"],
+            ans: 2,
+            exp: "Antiderivative is $\\sin(x)$. $\\sin(\\pi/2) - \\sin(0) = 1 - 0 = 1$."
+          },
+          {
+            q: "Evaluate $\\int_0^1 e^x\\,dx$:",
+            opts: ["$e$", "$e - 1$", "$e + 1$", "1"],
+            ans: 1,
+            exp: "Antiderivative is $e^x$. $e^1 - e^0 = e - 1 \\approx 1.718$."
+          },
+          {
+            q: "By FTC Part 1, if $F(x) = \\int_2^x (t^2 + 1)\\,dt$, what is $F'(x)$?",
+            opts: ["$x^2 + 1$", "$2x$", "$x^3/3 + x$", "0"],
+            ans: 0,
+            exp: "FTC Part 1 states that the derivative of $\\int_a^x f(t)\\,dt$ is simply $f(x)$."
+          },
+          {
+            q: "Evaluate $\\int_1^e \\frac{1}{x}\\,dx$:",
+            opts: ["0", "1", "$e$", "$e - 1$"],
+            ans: 1,
+            exp: "Antiderivative of $1/x$ is $\\ln|x|$. $\\ln(e) - \\ln(1) = 1 - 0 = 1$."
+          },
+          {
+            q: "Evaluate $\\int_0^{\\pi} \\sin(x)\\,dx$:",
+            opts: ["0", "1", "2", "$\\pi$"],
+            ans: 2,
+            exp: "$[-\\cos(x)]_0^{\\pi}$ gives $(-(-1)) - (-1) = 1 + 1 = 2$."
+          }
+        ],
+        [
+          {
+            q: "Evaluate $\\int_0^{\\pi/2} \\sin(x)\\,dx$:",
+            opts: ["$-1$", "0", "1", "$\\pi/2$"],
+            ans: 2,
+            exp: "$[-\\cos(x)]_0^{\\pi/2} = (-0) - (-1) = 1$."
+          },
+          {
+            q: "Evaluate $\\int_0^2 e^x\\,dx$:",
+            opts: ["$e^2$", "$e^2 - 1$", "$2e$", "$e - 2$"],
+            ans: 1,
+            exp: "Antiderivative is $e^x$. $[e^x]_0^2 = e^2 - e^0 = e^2 - 1$."
+          },
+          {
+            q: "By FTC Part 1, if $F(x) = \\int_1^x \\sqrt{t^2 + 3}\\,dt$, what is $F'(x)$?",
+            opts: ["$\\sqrt{x^2 + 3}$", "$2x$", "$\\frac{x}{\\sqrt{x^2+3}}$", "0"],
+            ans: 0,
+            exp: "By FTC Part 1, differentiating the accumulation function returns the integrand at $x$."
+          },
+          {
+            q: "Evaluate $\\int_1^{e^2} \\frac{1}{x}\\,dx$:",
+            opts: ["1", "2", "$e^2$", "$e^2 - 1$"],
+            ans: 1,
+            exp: "$[\\ln|x|]_1^{e^2} = \\ln(e^2) - \\ln(1) = 2 - 0 = 2$."
+          },
+          {
+            q: "Evaluate $\\int_0^{\\pi} \\cos(x)\\,dx$:",
+            opts: ["0", "1", "2", "$-2$"],
+            ans: 0,
+            exp: "$[\\sin(x)]_0^{\\pi} = \\sin(\\pi) - \\sin(0) = 0 - 0 = 0$."
+          }
+        ]
+      ]
+    };
+
+    let currentLevel = "easy";
+    let currentSetIdx = 0;
+    let answered = {};
+    let score = 0;
+    let wrongCount = 0;
+
+    function getSavedQuizResults() {
+      try {
+        return JSON.parse(localStorage.getItem(QUIZ_RESULTS_KEY) || "[]");
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveQuizResult(studentName, level, setLabel, scoreVal, totalVal, pctVal, passed) {
+      const results = getSavedQuizResults();
+      results.unshift({
+        name: (studentName || "Anonymous Student").replace(/</g, "&lt;").replace(/>/g, "&gt;"),
+        level: level.charAt(0).toUpperCase() + level.slice(1),
+        set: setLabel,
+        score: `${scoreVal}/${totalVal}`,
+        pct: pctVal,
+        status: passed ? "Passed" : "Retake",
+        date: new Date().toLocaleString()
+      });
+      try {
+        localStorage.setItem(QUIZ_RESULTS_KEY, JSON.stringify(results));
+      } catch (e) {
+        console.warn("Could not save quiz result:", e);
+      }
+      renderQuizResultsTable();
+    }
+
+    function renderQuizResultsTable() {
+      const tbody = document.getElementById("quiz-results-tbody");
+      if (!tbody) return;
+      const results = getSavedQuizResults();
+      if (!results.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-3 py-4 text-center text-ink-600 italic">No quiz results saved yet. Complete a quiz to record a grade.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = results.map((r, idx) => {
+        const statusBadge = r.status === "Passed"
+          ? `<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Passed</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-burgundy-800 font-bold text-[10px]">Retake</span>`;
+        return `
+          <tr class="${idx % 2 === 1 ? "bg-rose-50/50" : "bg-white"}">
+            <td class="px-3 py-2 text-ink-600">${results.length - idx}</td>
+            <td class="px-3 py-2 font-bold text-ink-900">${r.name}</td>
+            <td class="px-3 py-2">${r.level}</td>
+            <td class="px-3 py-2">${r.set}</td>
+            <td class="px-3 py-2 font-semibold">${r.score}</td>
+            <td class="px-3 py-2 font-bold ${r.pct >= 70 ? "text-emerald-700" : "text-burgundy-700"}">${r.pct}%</td>
+            <td class="px-3 py-2">${statusBadge}</td>
+            <td class="px-3 py-2 text-[11px] text-ink-600 whitespace-nowrap">${r.date}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    function clearQuizResults() {
+      try { localStorage.removeItem(QUIZ_RESULTS_KEY); } catch (_) {}
+      renderQuizResultsTable();
+      showToast("Quiz results table cleared.");
+    }
+
+    function exportQuizResultsCSV() {
+      const results = getSavedQuizResults();
+      if (!results.length) {
+        showToast("No quiz results to export yet.");
+        return;
+      }
+      const csvEscape = val => `"${String(val).replace(/"/g, '""')}"`;
+      const header = ["#", "Student Name", "Level", "Set", "Score", "Percentage", "Status", "Date"];
+      const rows = results.map((r, i) => [
+        results.length - i,
+        r.name,
+        r.level,
+        r.set,
+        r.score,
+        `${r.pct}%`,
+        r.status,
+        r.date
+      ].map(csvEscape).join(","));
+      // UTF-8 BOM (\uFEFF) ensures Excel opens Cyrillic and special symbols correctly
+      const csvContent = "\uFEFF" + [header.map(csvEscape).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "quiz-grades.csv";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
+      showToast("Exported quiz-grades.csv (opens in Excel)!");
+    }
+
+    function getCurrentQuizList() {
+      const sets = QUIZ_SETS[currentLevel];
+      return sets[currentSetIdx % sets.length];
+    }
+
+    function updateQuizProgressUI() {
+      const total = getCurrentQuizList().length;
+      const done = Object.keys(answered).length;
+      const pct = Math.round((done / total) * 100);
+      const setLabel = currentSetIdx % 2 === 0 ? "Set A" : "Set B";
+
+      const bar = document.getElementById("quiz-progress-bar");
+      if (bar) bar.style.width = `${pct}%`;
+
+      const ansEl = document.getElementById("quiz-answered-count");
+      if (ansEl) ansEl.textContent = String(done);
+
+      const pctEl = document.getElementById("quiz-live-pct");
+      if (pctEl) pctEl.textContent = `${pct}%`;
+
+      const corEl = document.getElementById("quiz-correct-count");
+      if (corEl) corEl.textContent = String(score);
+
+      const wrgEl = document.getElementById("quiz-wrong-count");
+      if (wrgEl) wrgEl.textContent = String(wrongCount);
+
+      const setEl = document.getElementById("quiz-set-badge");
+      if (setEl) setEl.textContent = setLabel;
+
+      const liveScore = document.getElementById("quiz-live-score");
+      if (liveScore) liveScore.textContent = String(score);
+    }
+
+    function selectQuizLevel(level) {
+      currentLevel = level;
+      currentSetIdx = 0;
+      ["easy", "medium", "advanced"].forEach(l => {
+        const t = document.getElementById(`tab-${l}`);
+        if (l === level) {
+          t.className = "px-4 py-2 rounded-xl text-xs font-bold bg-burgundy-700 text-white shadow transition";
+        } else {
+          t.className = "px-4 py-2 rounded-xl text-xs font-bold bg-white text-ink-900 border border-rose-200 hover:bg-rose-100 transition";
+        }
+      });
+      resetCurrentQuiz();
+    }
+
+    function retryQuiz() {
+      const total = getCurrentQuizList().length;
+      const pct = Math.round((score / total) * 100);
+      if (pct < 70) {
+        currentSetIdx = (currentSetIdx + 1) % QUIZ_SETS[currentLevel].length;
+        showToast("Score below 70% — loading a new set of questions!");
+      }
+      resetCurrentQuiz();
+    }
+
+    function resetCurrentQuiz() {
+      answered = {};
+      score = 0;
+      wrongCount = 0;
+      document.getElementById("quiz-summary").classList.add("hidden");
+      updateQuizProgressUI();
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById("quiz-container");
+      const list = getCurrentQuizList();
+      container.innerHTML = list.map((item, qIdx) => {
+        const optsHtml = item.opts.map((opt, oIdx) => {
+          const isPicked = answered[qIdx] !== undefined;
+          const isChosen = answered[qIdx] === oIdx;
+          const isRight = item.ans === oIdx;
+          let cls = "bg-white hover:bg-rose-100 border-rose-200 text-ink-900";
+          if (isPicked) {
+            if (isRight) cls = "bg-emerald-50 border-emerald-600 text-emerald-950 font-bold";
+            else if (isChosen) cls = "bg-rose-100 border-burgundy-700 text-burgundy-950 font-semibold";
+            else cls = "bg-white/70 border-rose-200 text-ink-600 opacity-75";
+          }
+          return `
+            <button onclick="answerQuiz(${qIdx}, ${oIdx})" ${isPicked ? "disabled" : ""} class="no-glyph-transform w-full text-left px-3.5 py-2.5 rounded-xl border text-xs sm:text-sm transition ${cls}">
+              <span class="font-bold mr-2">${String.fromCharCode(65 + oIdx)}.</span>${opt}
+            </button>
+          `;
+        }).join("");
+
+        const expHtml = answered[qIdx] !== undefined
+          ? `<div class="no-glyph-transform mt-3 p-3 rounded-xl bg-white border border-rose-200 text-xs text-ink-600"><strong class="text-burgundy-900">Explanation:</strong> ${item.exp}</div>`
+          : "";
+
+        return `
+          <div class="p-4 rounded-2xl bg-white border border-rose-200 shadow-2xs">
+            <div class="text-xs font-bold text-burgundy-700 mb-1">Question ${qIdx + 1} of ${list.length}</div>
+            <div class="text-sm font-bold text-ink-900 mb-3">${item.q}</div>
+            <div class="grid sm:grid-cols-2 gap-2">${optsHtml}</div>
+            ${expHtml}
+          </div>
+        `;
+      }).join("");
+
+      if (typeof renderMathInElement === "function") {
+        try {
+          renderMathInElement(container, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          console.warn("KaTeX quiz render error:", e);
+        }
+      }
+    }
+
+    function answerQuiz(qIdx, oIdx) {
+      if (answered[qIdx] !== undefined) return;
+      answered[qIdx] = oIdx;
+      const list = getCurrentQuizList();
+      const item = list[qIdx];
+      if (oIdx === item.ans) {
+        score += 1;
+      } else {
+        wrongCount += 1;
+      }
+      updateQuizProgressUI();
+      renderQuiz();
+
+      const total = list.length;
+      if (Object.keys(answered).length === total) {
+        const pct = Math.round((score / total) * 100);
+        const passed = pct >= 70;
+        const badgeEl = document.getElementById("quiz-status-badge");
+        const retryBtn = document.getElementById("quiz-retry-btn");
+        const nameInput = document.getElementById("quiz-student-name");
+        const studentName = nameInput ? nameInput.value.trim() : "";
+        const setLabel = currentSetIdx % 2 === 0 ? "Set A" : "Set B";
+
+        saveQuizResult(studentName, currentLevel, setLabel, score, total, pct, passed);
+
+        document.getElementById("quiz-final-score").textContent = `${score} / ${total} (${pct}%)`;
+        if (passed) {
+          badgeEl.textContent = "Passed — Great Job!";
+          document.getElementById("quiz-final-msg").textContent =
+            pct === 100
+              ? "Outstanding mastery of definite integrals!"
+              : "You passed the 70% requirement! Try another level or practice again.";
+          retryBtn.textContent = "TRY AGAIN";
+        } else {
+          badgeEl.textContent = "Below 70% — Retake Required";
+          document.getElementById("quiz-final-msg").textContent =
+            "You scored less than 70%. Please retake the quiz — a new set of questions will load.";
+          retryBtn.textContent = "RETAKE WITH NEW QUESTIONS";
+        }
+        document.getElementById("quiz-summary").classList.remove("hidden");
+      }
+    }
+
+    /* ---------------- FULL A4 PDF EXPORT ---------------- */
+    function replaceCanvasesWithSnapshots(rootEl) {
+      const origCanvases = Array.from(document.querySelectorAll("canvas"));
+      const clonedCanvases = Array.from(rootEl.querySelectorAll("canvas"));
+      clonedCanvases.forEach((cClone, idx) => {
+        const cOrig = origCanvases[idx];
+        if (!cOrig) return;
+        try {
+          const img = document.createElement("img");
+          img.src = cOrig.toDataURL("image/png");
+          img.alt = "Mathematical Graph Snapshot";
+          img.style.width = "100%";
+          img.style.height = "auto";
+          img.style.borderRadius = "10px";
+          img.style.border = "1px solid #F3E3E7";
+          cClone.replaceWith(img);
+        } catch (e) {
+          console.warn("Canvas snapshot fallback:", e);
+        }
+      });
+    }
+
+    function triggerPdfDownload(pdfDoc, filename) {
+      try {
+        const blob = pdfDoc.output("blob");
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+        return true;
+      } catch (blobErr) {
+        console.warn("Blob download fallback to pdfDoc.save:", blobErr);
+        pdfDoc.save(filename);
+        return true;
+      }
+    }
+
+    async function downloadFullPDF() {
+      const btn = document.getElementById("download-pdf-btn");
+      const originalHTML = btn.innerHTML;
+      btn.disabled = true;
+
+      if (!window.html2pdf) {
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+        showToast("PDF library failed to load. Check your internet connection.");
+        return;
+      }
+
+      showToast("Preparing A4 textbook PDF...");
+
+      if (document.fonts && document.fonts.ready) {
+        try { await document.fonts.ready; } catch (_) {}
+      }
+
+      const pages = Array.from(document.querySelectorAll(".ebook-page"));
+      const filename = "The-World-of-Definite-Integrals.pdf";
+
+      const stage = document.createElement("div");
+      stage.id = "pdf-render-stage";
+      stage.style.cssText = "position:fixed;top:0;left:0;width:794px;background:#FDFBFC;z-index:-1;opacity:0.01;pointer-events:none;";
+      document.body.appendChild(stage);
+
+      try {
+        let masterPdf = null;
+
+        for (let idx = 0; idx < pages.length; idx++) {
+          btn.innerHTML = `<span>PDF ${idx + 1}/${pages.length}...</span>`;
+          stage.innerHTML = "";
+
+          const sheet = document.createElement("div");
+          sheet.className = "pdf-export-sheet";
+          sheet.style.width = "760px";
+          sheet.style.minHeight = "auto";
+
+          const topBar = document.createElement("div");
+          topBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:10px;font-weight:700;color:#6B1D2F;border-bottom:1px solid #F3E3E7;padding-bottom:5px;margin-bottom:10px;letter-spacing:0.04em;";
+          topBar.innerHTML = `<span>THE WORLD OF DEFINITE INTEGRALS &bull; SDU</span><span>${idx === 0 ? "COVER" : `CHAPTER 0${idx} / 07`}</span>`;
+          sheet.appendChild(topBar);
+
+          const clone = pages[idx].cloneNode(true);
+          clone.classList.add("active");
+          clone.style.display = "block";
+          clone.querySelectorAll("p, span, div, h1, h2, h3, h4, text").forEach(el => {
+            el.classList.add("no-glyph-transform");
+          });
+          sheet.appendChild(clone);
+
+          const botBar = document.createElement("div");
+          botBar.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#5A4349;border-top:1px solid #F3E3E7;padding-top:5px;margin-top:10px;";
+          botBar.innerHTML = `<span>Mathematics &bull; Academic Year 2026–2027</span><span>Page ${idx + 1} of ${pages.length}</span>`;
+          sheet.appendChild(botBar);
+
+          stage.appendChild(sheet);
+
+          replaceCanvasesWithSnapshots(sheet);
+          await new Promise(resolve => setTimeout(resolve, 120));
+
+          const worker = html2pdf().set({
+            margin: [8, 10, 8, 10],
+            filename,
+            image: { type: "jpeg", quality: 0.96 },
+            html2canvas: {
+              scale: 1.75,
+              useCORS: true,
+              logging: false,
+              backgroundColor: "#FDFBFC",
+              windowWidth: 820
+            },
+            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+          }).from(sheet).toPdf();
+
+          const singlePdf = await worker.get("pdf");
+
+          if (!masterPdf) {
+            masterPdf = singlePdf;
+          } else {
+            const pageCanvas = await worker.get("canvas");
+            const imgData = pageCanvas.toDataURL("image/jpeg", 0.96);
+            const imgProps = masterPdf.getImageProperties(imgData);
+            masterPdf.addPage("a4", "portrait");
+            const pageW = masterPdf.internal.pageSize.getWidth() - 20;
+            const pageH = (imgProps.height * pageW) / imgProps.width;
+            const maxH = masterPdf.internal.pageSize.getHeight() - 16;
+            const finalH = Math.min(pageH, maxH);
+            const finalW = pageH > maxH ? (imgProps.width * maxH) / imgProps.height : pageW;
+            const offsetX = 10 + (pageW - finalW) / 2;
+            masterPdf.addImage(imgData, "JPEG", offsetX, 8, finalW, finalH);
+          }
+        }
+
+        triggerPdfDownload(masterPdf, filename);
+        showToast("Downloaded The-World-of-Definite-Integrals.pdf!");
+      } catch (err) {
+        console.error("PDF generation failed:", err);
+        showToast("PDF export error. Try again or check console.");
+      } finally {
+        stage.remove();
+        btn.disabled = false;
+        btn.innerHTML = originalHTML;
+      }
+    }
+
+    function renderAllMath() {
+      if (typeof renderMathInElement === "function") {
+        try {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: "$$", right: "$$", display: true },
+              { left: "$", right: "$", display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) {
+          console.warn("KaTeX render error:", e);
+        }
+      }
+    }
+
+    window.addEventListener("load", () => {
+      applyConfig();
+      renderTOC();
+      updateNavigationUI();
+      renderQuiz();
+      renderQuizResultsTable();
+      renderAllMath();
+      loadChecklistState();
+      renderFeedbackList();
+    });
+
+    window.addEventListener("resize", () => {
+      if (currentPage === 2) drawRiemann();
+      if (currentPage === 6) drawLab();
+    });
+  </script>
+</body>
+</html>
